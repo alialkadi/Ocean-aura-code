@@ -1,0 +1,1744 @@
+﻿@{
+    var product = (OceanaAura.Web.Models.Products.ProductVM)ViewBag.Product;
+    var sizes = (List<OceanaAura.Web.Models.Size.SizeVM>)ViewBag.Sizes;
+    var colors = (List<OceanaAura.Web.Models.Colors.ColorVM>)ViewBag.Colors;
+    var categories = (List<OceanaAura.Web.Models.Lookup.CategoryVM>)ViewBag.ProductCategory;
+    var SelectedRegionPage = ViewBag.SelectedRegionPage;
+    var Lids = (List<OceanaAura.Web.Models.BuyVM.LidsVM>)ViewBag.Lids;
+    List<int> allowedLidIds = new();
+
+    if (SelectedRegionPage == "Jordan")
+    {
+        allowedLidIds = new List<int> { 2, 3, 4, 5, 6, 7 }; //IDs allowed for Jordan
+    }
+    else if (SelectedRegionPage == "United Arab Emirates")
+    {
+        allowedLidIds = new List<int> { 3, 4 }; // IDs allowed for UAE
+    }
+    var filteredLids = Lids.Where(l => allowedLidIds.Contains(l.Id));
+    var CartSummaryList = ViewBag.CartSummaryList as List<OceanaAura.Web.Models.BuyVM.OrderSummary>;
+ 
+    var SelectedLanguage = ViewBag.SelectedLanguage;
+    
+}
+
+<style>
+    .sticky-image-wrapper {
+        position: sticky;
+        top: 20px; /* distance from top when sticking */
+        z-index: 10; /* keep on top of layout */
+    }
+
+    /* Make sure it works on all screen sizes */
+    @@media (max-width: 768px) {
+        .sticky-image-wrapper
+
+    {
+        top: 10px; /* smaller offset on mobile */
+    }
+
+    }
+    .color-circle {
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin: 5px;
+        cursor: pointer;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        border: 2px solid transparent;
+    }
+
+        .color-circle.selected {
+            border: 2px solid #000;
+        }
+
+        .color-circle.sold-out {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+    .sold-out-mark {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 20px;
+        color: gray;
+        font-weight: bold;
+    }
+
+    /* Spinner Styles */
+    .spinner-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.8);
+        z-index: 1000;
+    }
+
+    .spinner-border {
+        width: 3rem;
+        height: 3rem;
+    }
+
+    /* Lids Cards Styles - Responsive */
+    .lids-container {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+        gap: 10px;
+    }
+
+    .lid-card {
+        flex: 1 0 calc(25% - 10px); /* 4 cards per row by default */
+        min-width: 100px;
+        max-width: 150px;
+        aspect-ratio: 3/4; /* Maintain aspect ratio */
+        cursor: pointer;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        padding: 8px;
+        transition: all 0.3s;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .lid-card.selected {
+            border: 2px solid #000;
+            background-color: #f8f9fa;
+        }
+
+        .lid-card img {
+            width: 100%;
+            height: auto;
+            flex-grow: 1;
+            object-fit: contain;
+            margin-bottom: 5px;
+        }
+
+        .lid-card .lid-name {
+            font-size: 0.8rem;
+            text-align: center;
+            margin-bottom: 3px;
+            word-break: break-word;
+        }
+
+        .lid-card .lid-price {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #666;
+        }
+
+    /* Responsive adjustments */
+    @@media (max-width: 992px) {
+        .lid-card {
+            flex: 1 0 calc(33.333% - 10px); /* 3 cards per row on medium screens */
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .lid-card {
+            flex: 1 0 calc(50% - 10px); /* 2 cards per row on small screens */
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .lid-card {
+            flex: 1 0 calc(50% - 10px); /* 2 cards per row on extra small screens */
+            min-width: 80px;
+        }
+    }
+    /* For Chrome, Safari, Edge, Opera */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    /* Firefox */
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+
+    /* Highlight invalid color circle */
+    .color-circle.is-invalid {
+        border: 2px solid red;
+    }
+
+    /* Style for the error message */
+    .alert-container {
+        margin-top: 10px;
+        display: none;
+    }
+
+    /* Disable carousel auto sliding */
+    .carousel {
+        pointer-events: none;
+    }
+    
+    /* Loading overlay styles */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(255, 255, 255, 0.7);
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        display: none;
+    }
+    /* ================================
+       SIZE CARDS - Bootstrap Grid Based
+       ================================ */
+    .sizes-container {
+        margin-top: 1rem;
+    }
+
+    .size-card {
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        background-color: #fff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        text-align: center;
+        cursor: pointer;
+        overflow: hidden;
+        height: 100%;
+    }
+
+        .size-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .size-card.selected {
+            border: 2px solid #000;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .size-card.sold-out {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Header */
+        .size-card .card-header {
+            background-color: #111;
+            color: #fff;
+            font-weight: 600;
+            padding: 10px 0;
+            border-bottom: none;
+        }
+
+        /* Image Area */
+        .size-card .card-body {
+            padding: 15px;
+            position: relative;
+            min-height: 200px;
+        }
+
+        .size-card .size-image {
+            max-height: 160px;
+            max-width: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .size-card:hover .size-image {
+            transform: scale(1.05);
+        }
+
+        /* Sold Out Mark */
+        .size-card .sold-out-mark {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            color: gray;
+            font-weight: bold;
+            pointer-events: none;
+        }
+
+        .size-card.sold-out .sold-out-mark {
+            display: block;
+        }
+
+    /* Responsive Spacing (Bootstrap Handles Layout) */
+    @@media (max-width: 992px) {
+        .size-card .card-body
+
+    {
+        min-height: 180px;
+    }
+
+    }
+
+    @@media (max-width: 576px) {
+        .size-card .card-body
+
+    {
+        min-height: 150px;
+    }
+
+    }
+
+    .color-circle.selected {
+        border: 3px solid #111;
+        box-shadow: 0 0 5px rgba(0,0,0,0.3);
+    }
+
+    .preview-image {
+        width: 70%;
+        border: 1px solid #878585;
+        padding: 20px;
+        margin: auto;
+        border-radius: 15px;
+        background-color: #f7f7f7;
+    }
+    
+    @@media (min-width: 768px) {
+        .sticky-preview {
+            position: sticky;
+            top: 80px;
+            align-self: flex-start;
+            z-index: 21;
+        }
+
+            .sticky-preview .card {
+                max-height: calc(100vh - 100px);
+                overflow: hidden;
+            }
+
+            .sticky-preview .design-card-container {
+                height: 100%;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+    }
+
+    @@media (max-width: 576px) {
+        .sticky-preview {
+            position: sticky;
+            top: 16px;
+            align-self: flex-start;
+            z-index: 21;
+        }
+
+        .carousel-inner{
+            height: 260px;
+
+        }
+
+        .carousel-item{
+            width: 100%;
+            height: 100%;
+        }
+
+        .preview-image{
+            max-width: 100% !important;
+            max-height: 100% !important;
+            object-fit: contain;
+        }
+    }
+
+    .size-soldout-text {
+        display: none;
+        color: #b91c1c;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .size-card.sold-out .size-price-text {
+        display: none;
+    }
+
+    .size-card.sold-out .size-soldout-text {
+        display: inline;
+    }
+</style>
+
+<div class="loading-overlay">
+    <div class="spinner-border text-dark" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+</div>
+
+<div class="container mt-5">
+    @if (product != null)
+    {
+        <div class="row">
+            <!-- Product Images -->
+            <div class="col-md-6 sticky-preview">
+                <div class="">
+                    <div id="productCarousel" class="carousel slide" data-bs-ride="false">
+                        <div class="carousel-inner">
+                            @for (int i = 0; i < product.ImageUrls.Count; i++)
+                            {
+                                <div class="carousel-item @(i == 0 ? "active" : "") buyImg">
+                                    <img src="~/File/ColorsImg/@product.ImageUrls[i]" class="d-block  preview-image" alt="Product Image">
+                                </div>
+                            }
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>السابق</span>
+                                }
+                                else
+                                {
+                                    <span>Previous</span>
+                                }
+                            </span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>التالي</span>
+                                }
+                                else
+                                {
+                                    <span>Next</span>
+                                }
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Details -->
+            <div class="col-md-6">
+                <h1>@product.Name</h1>
+                <p>@product.Description</p>
+                <h5>
+                    @if (SelectedLanguage == "ar")
+                    {
+                        <span>الفئة:</span>
+                    }
+                    else
+                    {
+                        <span>Category:</span>
+                    }
+                    @categories.FirstOrDefault(c => c.id == product.CategoryId)?.NameEn
+                </h5>
+
+                <!-- Pricing and Sizes -->
+                @if (product.IsBottleCategory)
+                {
+                    <h5>
+                        @if (SelectedLanguage == "ar")
+                        {
+                            <span>الأحجام المتاحة</span>
+                        }
+                        else
+                        {
+                            <span>Available Sizes</span>
+                        }
+                    </h5>
+                    <form id="buyForm" method="post">
+                        <div class="alert-container"></div>
+
+                        <input type="hidden" name="ProductId" value="@product.Id" />
+
+                         <!-- Colors -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>(1)اختر اللون</span>
+                                }
+                                else
+                                {
+                                    <span>(1)Select Color</span>
+                                }
+                            </label>
+                            <div>
+                                @foreach (var color in colors)
+                                {
+                                    <label class="color-circle @(color.Id == ViewBag.SelectedColorId ? "selected" : "")"
+                                           style="background-image: url('/File/ColorsImg/@color.ImageURL');" title="@color.NameEn.ToUpper()"
+                                           data-color-id="@color.Id">
+                                        <input type="radio" name="ColorId" value="@color.Id"
+                                               @(color.Id == ViewBag.SelectedColorId ? "checked" : "")
+                                               style="display: none;" />
+                                        <span class="sold-out-mark" style="display:none;">X</span>
+                                    </label>
+                                }
+
+                            </div>
+                        </div>
+                        <!-- Sizes Grid -->
+                        <label class="form-label mt-3">@((SelectedLanguage == "ar") ? "(2)اختر الحجم" : "(2)Select Size")</label>
+
+                        <div class="row justify-content-center g-4 mt-3 mb-3 sizes-container">
+                            @foreach (var size in sizes)
+                            {
+                                <div class="col-lg-4 col-md-6 col-12 d-flex">
+                                    <label class="size-card w-100 d-flex flex-column" data-size-id="@size.Id">
+                                        <div class="card-header text-white text-center">
+                                            <h6 class="card-title mb-0 fw-bold text-uppercase">
+                                                @((SelectedLanguage == "ar") ? size.NameAr.ToUpper() : size.NameEn.ToUpper())
+                                            </h6>
+                                        </div>
+                                        <div class="card-body flex-grow-1 d-flex align-items-center justify-content-center position-relative">
+                                            <img src="~/File/HomeImg/@size.ImgUrl" alt="@size.NameEn" class="img-fluid size-image" loading="lazy" />
+                                            <span class="sold-out-mark">X</span>
+                                        </div>
+                                        <div class="card-footer">
+
+                                            <span class="size-price-text">
+                                                @((SelectedLanguage == "ar") ? ":السعر" : "Price:")
+                                                @((SelectedRegionPage == "Jordan")
+                                                                                    ? $"{size.PriceJOR.ToUpper()} JOD"
+                                                                                    : $"{size.PriceUAE.ToUpper()} AED")
+                                            </span>
+
+                                            <span class="size-soldout-text ">
+                                                @(SelectedLanguage == "ar" ? "غير متوفر" : "Sold Out")
+                                            </span>
+
+                                        </div>
+
+                                        <input type="radio" name="SizeId" value="@size.Id" style="display:none;" />
+                                    </label>
+                                </div>
+                            }
+                        </div>
+
+                        
+                        <!-- Lids Selection -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>(3)اختر الغطاء</span>
+                                }
+                                else
+                                {
+                                    <span>(3)Select Lid</span>
+                                }
+                            </label>
+                            <div class="lids-container">
+                                @foreach (var lid in filteredLids)
+                                {
+                                    <label class="lid-card" data-lid-id="@lid.Id">
+                                        <img src="~/File/ColorsImg/@lid.ProductImages" alt="@lid.Name" loading="lazy" />
+                                        <div class="lid-name">@lid.Name</div>
+                                        <div class="lid-price">
+                                            @if (lid.IsMagneticLid)
+                                            {
+                                                if (SelectedRegionPage == "Jordan")
+                                                {
+                                                    <span>@lid.PriceJOR JOD</span>
+                                                }
+                                                else if (SelectedRegionPage == "United Arab Emirates")
+                                                {
+                                                    <span>@lid.PriceUAE AED</span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span>Free</span>
+                                            }
+                                        </div>
+                                        <input type="radio" name="LidId" value="@lid.Id" style="display: none;" />
+                                    </label>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Quantity -->
+                        <div class="mb-3">
+                            <label for="quantity" class="form-label">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>الكمية</span>
+                                }
+                                else
+                                {
+                                    <span>Quantity</span>
+                                }
+                            </label>
+                            <div class="input-group quantity-selector" style="max-width: 1000px;">
+                                <button type="button" class="btn btn-outline-dark px-3" id="decrease-quantity">
+                                    <i class="bi bi-dash"></i>
+                                </button>
+                                <input type="number" class="form-control text-center" id="quantity" name="Quantity" min="1" value="1" style="max-width: 60px;" />
+                                <button type="button" class="btn btn-outline-dark px-3" id="increase-quantity">
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Buy Now Button -->
+                        <button type="submit" class="btn btn-lg btn-dark mt-4">
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>اشتري الآن</span>
+                            }
+                            else
+                            {
+                                <span>Buy Now</span>
+                            }
+                        </button>
+                        <!-- Add to Cart Button -->
+                        <button type="button" id="addToCart" class="btn btn-lg btn-outline-dark mt-4">
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>أضف إلى السلة</span>
+                            }
+                            else
+                            {
+                                <span>Add to Cart</span>
+                            }
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <h5>
+                        @if (SelectedLanguage == "ar")
+                        {
+                            <span>السعر:</span>
+                        }
+                        else
+                        {
+                            <span>Price:</span>
+                        }
+                    </h5>
+                    @if (SelectedRegionPage == "Jordan")
+                    {
+                        <span class="size-price">@product.PriceJOR JOD</span>
+                    }
+                    @if (SelectedRegionPage == "United Arab Emirates")
+                    {
+                        <span class="size-price"> @product.PriceUAE AED</span>
+                    }
+                    <!-- Simplified Buy Form -->
+                    <form id="buyFormSimple" method="post">
+                        <div class="alert-container"></div>
+
+                        <input type="hidden" name="ProductId" value="@product.Id" />
+
+                        <!-- Quantity -->
+                        <div class="mb-3">
+                            <label for="quantitySimple" class="form-label">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>الكمية</span>
+                                }
+                                else
+                                {
+                                    <span>Quantity</span>
+                                }
+                            </label>
+                            <div class="input-group quantity-selector" style="max-width: 1000px;">
+                                <button type="button" class="btn btn-outline-dark px-3" id="decrease-quantity-simple">
+                                    <i class="bi bi-dash"></i>
+                                </button>
+                                <input type="number" class="form-control text-center" id="quantitySimple" name="Quantity" min="1" value="1" style="max-width: 60px;" />
+                                <button type="button" class="btn btn-outline-dark px-3" id="increase-quantity-simple">
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Buy Now Button -->
+                        <button type="submit" class="btn btn-lg btn-dark mt-4">
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>اشتري الآن</span>
+                            }
+                            else
+                            {
+                                <span>Buy Now</span>
+                            }
+                        </button>
+                        <!-- Add to Cart Button -->
+                        <button type="button" id="addToCart" class="btn btn-lg btn-outline-dark mt-4">
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>أضف إلى السلة</span>
+                            }
+                            else
+                            {
+                                <span>Add to Cart</span>
+                            }
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <h2 class="text-danger">
+            @if (SelectedLanguage == "ar")
+            {
+                <span>المنتج غير موجود!</span>
+            }
+            else
+            {
+                <span>Product not found!</span>
+            }
+        </h2>
+    }
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.8.1/font/bootstrap-icons.min.css" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+@* @section Scripts { *@
+    <script src="~/js/FeedbackValidation.js"></script>
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/js/FeedbackValidation.js"></script>
+
+    <script>
+        // =============================
+                  // IMAGE UPDATES
+                  // =============================
+
+                  function updateImages() {
+                      const productId = @product.Id;
+                              const sizeId = $('input[name="SizeId"]:checked').val();
+              const colorId = $('input[name="ColorId"]:checked').val();
+              const lidId = $('input[name="LidId"]:checked').val() || 4;
+
+
+                      // Show spinner
+                      const spinner = `<div class="spinner-container">
+                                          <div class="spinner-border text-dark" role="status">
+                                              <span class="visually-hidden">Loading...</span>
+                                          </div>
+                                      </div>`;
+                      $('#productCarousel').append(spinner);
+
+                      $.ajax({
+                          url: '@Url.Action("GetFilteredBottleImages", "Home")',
+                          type: 'GET',
+                          data: { productId, sizeId, lidId, colorId },
+                          success: function (response) {
+                              $('#productCarousel .carousel-inner').empty();
+
+                              if (!response || response.length === 0) {
+                                  const defaultImages = @Html.Raw(Json.Serialize(product.ImageUrls));
+                                  defaultImages.forEach((imgUrl, i) => {
+                                      const activeClass = i === 0 ? 'active' : '';
+                                      $('#productCarousel .carousel-inner').append(`
+                                          <div class="carousel-item ${activeClass}">
+                                              <img src="/File/ColorsImg/${imgUrl}" class="d-block preview-image" loading="lazy" alt="Product Image">
+                                          </div>
+                                      `);
+                                  });
+                              } else {
+                                  response.forEach((img, i) => {
+                                      const activeClass = i === 0 ? 'active' : '';
+                                      $('#productCarousel .carousel-inner').append(`
+                                          <div class="carousel-item ${activeClass}">
+                                              <img src="/File/ColorsImg/${img.imgUrlFront}" class="d-block preview-image" loading="lazy" alt="Product Image">
+                                          </div>
+                                      `);
+                                  });
+                              }
+                              $('#productCarousel').carousel();
+                          },
+                          complete: () => $('.spinner-container').remove()
+                      });
+                  }
+
+        $(document).ready(function () {
+
+            // =============================
+            // INITIALIZATION
+            // =============================
+            initializeColorAvailability(); // Disable sold-out colors on page load
+
+            // =============================
+            // HELPERS
+            // =============================
+
+            function showLoading() { $('.loading-overlay').show(); }
+            function hideLoading() { $('.loading-overlay').hide(); }
+
+                    function showError(form, message) {
+            const alertContainer = $(form).find('.alert-container');
+            alertContainer.html(`<div class="alert alert-danger">${message}</div>`);
+            alertContainer.stop(true, true).fadeIn().delay(3000).fadeOut();
+        }
+
+
+                    function getFormSelection(form) {
+                const colorId = parseInt($(form).find('input[name="ColorId"]:checked').val() || '0', 10);
+                const sizeId  = parseInt($(form).find('input[name="SizeId"]:checked').val() || '0', 10);
+                const qty     = parseInt($(form).find('input[name="Quantity"]').val() || '1', 10);
+                return { colorId, sizeId, qty };
+            }
+
+            // =============================
+            // VALIDATION
+            // =============================
+
+                            function validateForm(form) {
+
+            const lang = '@SelectedLanguage';
+
+            // 1️⃣ COLOR
+            if ($(form).find('input[name="ColorId"]').length &&
+                !$(form).find('input[name="ColorId"]:checked').length) {
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: lang === 'ar' ? 'تنبيه' : 'Warning',
+                    text: lang === 'ar'
+                        ? 'يرجى اختيار اللون أولاً'
+                        : 'Please select a color first',
+                    confirmButtonText: lang === 'ar' ? 'حسناً' : 'OK'
+                });
+
+                return false;
+            }
+
+            // 2️⃣ SIZE
+            if ($(form).find('.sizes-container').length &&
+                !$(form).find('input[name="SizeId"]:checked').length) {
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: lang === 'ar' ? 'تنبيه' : 'Warning',
+                    text: lang === 'ar'
+                        ? 'يرجى اختيار الحجم'
+                        : 'Please select a size',
+                    confirmButtonText: lang === 'ar' ? 'حسناً' : 'OK'
+                });
+
+                return false;
+            }
+
+            // 3️⃣ LID
+            if ($(form).find('.lids-container').length &&
+                !$(form).find('input[name="LidId"]:checked').length) {
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: lang === 'ar' ? 'تنبيه' : 'Warning',
+                    text: lang === 'ar'
+                        ? 'يرجى اختيار الغطاء'
+                        : 'Please select a lid',
+                    confirmButtonText: lang === 'ar' ? 'حسناً' : 'OK'
+                });
+
+                return false;
+            }
+
+            // 4️⃣ QUANTITY
+            const qty = parseInt($(form).find('input[name="Quantity"]').val() || '0', 10);
+            if (qty <= 0) {
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: lang === 'ar' ? 'تنبيه' : 'Warning',
+                    text: lang === 'ar'
+                        ? 'يجب أن تكون الكمية 1 على الأقل'
+                        : 'Quantity must be at least 1',
+                    confirmButtonText: lang === 'ar' ? 'حسناً' : 'OK'
+                });
+
+                return false;
+            }
+
+            return true;
+        }
+
+
+
+                            // =============================
+            // COLOR SELECTION
+            // =============================
+
+            $('input[name="ColorId"]').on('change', function () {
+                const colorId = parseInt($(this).val(), 10);
+
+                // Reset sizes before update
+                $('.size-card').removeClass('selected sold-out');
+                $('input[name="SizeId"]').prop('checked', false);
+                // $('.sold-out-mark').hide();
+
+                updateSizesForColor(colorId);
+                updateImages();
+            });
+
+        // =============================
+        // COLOR SELECTION WITH BORDER
+        // =============================
+                $('.color-circle').on('click', function (e) {
+            const $circle = $(this);
+
+            // 1️⃣ Prevent selecting sold-out colors
+            if ($circle.hasClass('sold-out')) {
+                const lang = '@SelectedLanguage';
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: lang === 'ar' ? 'هذا اللون غير متوفر!' : 'This color is sold out!',
+                    confirmButtonText: lang === 'ar' ? 'حسناً' : 'OK'
+                });
+                e.preventDefault();
+                return;
+            }
+
+            // 2️⃣ Highlight selected color
+            $('.color-circle').removeClass('selected');
+            $circle.addClass('selected');
+            $circle.find('input[type="radio"]').prop('checked', true);
+
+            const colorId = parseInt($circle.find('input').val(), 10);
+
+            // 3️⃣ Update size availability, then auto-select first available size & update image
+            updateSizesForColor(colorId).then(() => {
+                updateImages(); // Only after the first available size is selected
+            });
+        });
+
+
+            // =============================
+            // SIZE SELECTION
+            // =============================
+
+            $(document).on('click', '.size-card', function () {
+                if ($(this).hasClass('sold-out')) {
+                    const lang = '@SelectedLanguage';
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: lang === 'ar' ? 'هذا الحجم غير متوفر!' : 'This size is sold out!',
+                        confirmButtonText: lang === 'ar' ? 'حسناً' : 'OK'
+                    });
+                    return;
+                }
+                $('.size-card').removeClass('selected');
+                $(this).addClass('selected');
+                $(this).find('input').prop('checked', true);
+                updateImages();
+            });
+
+            // =============================
+            // LID SELECTION
+            // =============================
+
+            $('.lid-card').on('click', function () {
+                $('.lid-card').removeClass('selected');
+                $(this).addClass('selected');
+                $(this).find('input').prop('checked', true);
+                setTimeout(updateImages, 100);
+            });
+            $('input[name="LidId"]').on('change', updateImages);
+
+            // =============================
+            // QUANTITY CONTROLS
+            // =============================
+
+            $('#decrease-quantity').click(() => {
+                const q = $('#quantity');
+                if (parseInt(q.val()) > 1) q.val(parseInt(q.val()) - 1);
+            });
+            $('#increase-quantity').click(() => {
+                const q = $('#quantity');
+                q.val(parseInt(q.val()) + 1);
+            });
+
+            $('#decrease-quantity-simple').click(() => {
+                const q = $('#quantitySimple');
+                if (parseInt(q.val()) > 1) q.val(parseInt(q.val()) - 1);
+            });
+            $('#increase-quantity-simple').click(() => {
+                const q = $('#quantitySimple');
+                q.val(parseInt(q.val()) + 1);
+            });
+
+          
+            // =============================
+            // FORM SUBMISSION (Buy Now)
+            // =============================
+
+            $('#buyForm, #buyFormSimple').on('submit', function (e) {
+                e.preventDefault();
+                const form = $(this);
+                if (!validateForm(form)) return;
+
+                const formId = form.attr('id');
+                const formData = form.serialize();
+                const sel = getFormSelection(form);
+
+                const url = formId === 'buyForm'
+                    ? '@Url.Action("OrderRequest", "Home")'
+                    : '@Url.Action("SubOrderRequest", "Home")';
+
+                const details = formId === 'buyForm' ? 'OrderDetails' : 'SubOrderDetails';
+
+                function proceedSubmit() {
+                    showLoading();
+                    $.ajax({
+                        url, type: 'POST', data: formData,
+                        success: function (res) {
+                            if (res && res.success)
+                                window.location.href = `@Url.Action("Order", "Home")?Details=${details}`;
+                            else if (res && res.error) showError(form, res.error);
+                        },
+                        error: () => showError(form, '@(SelectedLanguage == "ar" ? "حدث خطأ أثناء إرسال الطلب." : "An error occurred while submitting the order.")'),
+                        complete: hideLoading
+                    });
+                }
+
+                if (!sel.colorId || !sel.sizeId) { proceedSubmit(); return; }
+
+                showLoading();
+                $.get('@Url.Action("CheckOptionStock", "Home")', {
+                    colorId: sel.colorId, sizeId: sel.sizeId, quantity: sel.qty
+                }).done(function (res) {
+                    if (res && res.ok) proceedSubmit();
+                    else {
+                        const msg = '@(SelectedLanguage == "ar" ? "الكمية المطلوبة غير متوفرة. المتاح: " : "Requested quantity not available. Available: ")'
+                            + (res && typeof res.availableQty === 'number' ? res.availableQty : 0);
+                        Swal.fire({ icon: 'error', title: 'Oops...', text: msg, confirmButtonText: 'OK' });
+                    }
+                }).fail(proceedSubmit).always(hideLoading);
+            });
+
+            // =============================
+            // ADD TO CART
+            // =============================
+
+            $('#addToCart').on('click', function () {
+                const form = $(this).closest('form');
+                if (!validateForm(form)) return;
+
+                const formId = form.attr('id');
+                const details = formId === 'buyForm' ? 'OrderDetails' : 'SubOrderDetails';
+                const formData = form.serialize() + '&Details=' + encodeURIComponent(details);
+                const sel = getFormSelection(form);
+
+                function proceedAddToCart() {
+                    showLoading();
+                    $.ajax({
+                        url: '@Url.Action("AddToCart", "Home")',
+                        type: 'POST',
+                        data: formData,
+                        success: function (res) {
+                            if (res && res.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: '@(SelectedLanguage == "ar" ? "تمت إضافة المنتج إلى السلة بنجاح!" : "Product added to cart successfully!")',
+                                    confirmButtonText: 'OK'
+                                }).then(() => window.location.reload());
+                            } else {
+                                showError(form, '@(SelectedLanguage == "ar" ? "فشل إضافة المنتج إلى السلة." : "Failed to add the product to the cart.")');
+                            }
+                        },
+                        complete: hideLoading
+                    });
+                }
+
+                if (!sel.colorId || !sel.sizeId) { proceedAddToCart(); return; }
+
+                $.get('@Url.Action("CheckOptionStock", "Home")', {
+                    colorId: sel.colorId, sizeId: sel.sizeId, quantity: sel.qty
+                }).done(res => {
+                    if (res && res.ok) proceedAddToCart();
+                    else {
+                        const msg = '@(SelectedLanguage == "ar" ? "الكمية المطلوبة غير متوفرة. المتاح: " : "Requested quantity not available. Available: ")'
+                            + (res && typeof res.availableQty === 'number' ? res.availableQty : 0);
+                        Swal.fire({ icon: 'error', text: msg });
+                    }
+                }).fail(proceedAddToCart);
+            });
+
+            // =============================
+            // FEEDBACK FORM
+            // =============================
+
+            $('#feedbackForm').on('submit', function (e) {
+                e.preventDefault();
+                const form = $(this);
+                const formData = form.serializeArray();
+                const jsonData = {};
+                formData.forEach(f => jsonData[f.name] = f.value);
+
+                showLoading();
+                $.ajax({
+                    url: '@Url.Action("AddFeedback", "Home")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(jsonData),
+                    success: function (res) {
+                        if (res.feedbackId) {
+                            Swal.fire({ icon: 'success', text: '@(SelectedLanguage == "ar" ? "تم إرسال التعليق بنجاح!" : "Feedback submitted successfully!")' });
+                            form.trigger('reset');
+                        } else {
+                            showError(form, '@(SelectedLanguage == "ar" ? "فشل إرسال التعليق." : "Failed to submit feedback.")');
+                        }
+                    },
+                    complete: hideLoading
+                });
+            });
+              // Run again when coming back via browser navigation (Back/Forward)
+        $(window).on("pageshow", function () {
+            initializeColorAvailability();
+        });
+
+
+        });
+
+        // =============================
+        // AVAILABILITY FUNCTIONS
+        // =============================
+
+        function initializeColorAvailability() {
+            $('.color-circle').each(function () {
+                const colorId = parseInt($(this).find('input[name="ColorId"]').val(), 10);
+                const $label = $(this);
+
+                $.get('@Url.Action("GetColorAvailability", "Home")', { colorId })
+                    .done(function (avail) {
+                        const anyAvailable = (avail || []).some(a => a.stockQty > 0);
+                        if (!anyAvailable) {
+                            $label.addClass('sold-out');
+                            $label.find('.sold-out-mark').show();
+                            $label.find('input').prop('disabled', true);
+                        } else {
+                            $label.removeClass('sold-out');
+                            $label.find('.sold-out-mark').hide();
+                            $label.find('input').prop('disabled', false);
+                        }
+                    });
+            });
+        }
+        //  function initializeColorAvailability() {
+        //     $('.color-circle').each(function () {
+        //         const colorId = parseInt($(this).find('input[name="ColorId"]').val(), 10);
+        //         const $label = $(this);
+
+        //         $.get('@Url.Action("GetColorAvailability", "Home")', { colorId })
+        //             .done(function (avail) {
+        //                 const anyAvailable = (avail || []).some(a => a.stockQty > 0);
+
+        //                 if (!anyAvailable) {
+        //                     $label.addClass('sold-out');
+        //                     $label.find('.sold-out-mark').show();   ✅ ensure visible
+        //                     $label.find('input').prop('disabled', true);
+        //                 } else {
+        //                     $label.removeClass('sold-out');
+        //                     $label.find('.sold-out-mark').hide();   ✅ hide again if restocked
+        //                     $label.find('input').prop('disabled', false);
+        //                 }
+        //             });
+        //     });
+        // }
+
+                        // =============================
+        // SIZE AVAILABILITY & SELECTION
+        // =============================
+
+        function updateSizesForColor(colorId) {
+            return new Promise((resolve) => {
+
+                $.get('@Url.Action("GetColorAvailability", "Home")', { colorId })
+                    .done(function (availability) {
+
+                        // Map: sizeId -> stockQty
+                        const stockMap = new Map(
+                            (availability || []).map(a => [a.sizeId, a.stockQty])
+                        );
+
+                        // Reset all size cards
+                        $('.size-card').each(function () {
+                            $(this)
+                                .removeClass('sold-out selected')
+                                .find('input')
+                                .prop('checked', false)
+                                .prop('disabled', false);
+                        });
+
+                        // Apply availability logic
+                        $('.size-card').each(function () {
+                            const $card = $(this);
+                            const sizeId = parseInt($card.data('size-id'), 10);
+                            const stockQty = stockMap.get(sizeId) || 0;
+
+                            if (stockQty <= 0) {
+                                // SOLD OUT
+                                $card.addClass('sold-out');
+                                $card.find('input').prop('disabled', true);
+                            }
+                        });
+
+                        // Auto-select first available size
+                        const $firstAvailable = $('.size-card').not('.sold-out').first();
+                        if ($firstAvailable.length) {
+                            $firstAvailable.addClass('selected');
+                            $firstAvailable.find('input').prop('checked', true);
+                        }
+
+                        resolve();
+                    })
+                    .fail(() => resolve());
+            });
+        }
+
+        // =============================
+        // SIZE CARD CLICK HANDLER
+        // =============================
+
+        $(document).on('click', '.size-card', function () {
+
+            // Prevent click if sold out
+            if ($(this).hasClass('sold-out')) {
+                const lang = '@SelectedLanguage';
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: lang === 'ar'
+                        ? 'هذا الحجم غير متوفر'
+                        : 'This size is sold out',
+                    confirmButtonText: lang === 'ar' ? 'حسناً' : 'OK'
+                });
+                return;
+            }
+
+            // Normal selection
+            $('.size-card').removeClass('selected');
+            $(this).addClass('selected');
+            $(this).find('input').prop('checked', true);
+
+            // Update images after selecting size
+            updateImages();
+        });
+
+    </script>
+}
+
+@*     <script>
+        $(document).ready(function () {
+            // Function to show loading overlay
+            function showLoading() {
+                $('.loading-overlay').show();
+            }
+            
+            // Function to hide loading overlay
+            function hideLoading() {
+                $('.loading-overlay').hide();
+            }
+                    function getFormSelection(form) {
+            const colorId = parseInt($(form).find('input[name="ColorId"]:checked').val() || '0', 10);
+            const sizeId  = parseInt($(form).find('#size').val() || '0', 10);
+            const qty     = parseInt($(form).find('input[name="Quantity"]').val() || '1', 10);
+            return { colorId, sizeId, qty };
+        }
+
+            // Function to display error messages dynamically
+            function showError(form, message) {
+                const alertContainer = $(form).find('.alert-container');
+                alertContainer.html(`<div class="alert alert-danger" role="alert">${message}</div>`);
+                alertContainer.fadeIn().delay(3000).fadeOut();
+            }
+
+            // Common function to validate the form
+            function validateForm(form) {
+                let isValid = true;
+
+                // Validate size (only for bottle category)
+                const sizeDropdown = $(form).find('#size');
+                if (sizeDropdown.length && !sizeDropdown.val()) {
+                    isValid = false;
+                    showError(form, '@(SelectedLanguage == "ar" ? "يرجى اختيار الحجم." : "Please select a size.")');
+                    sizeDropdown.addClass('is-invalid');
+                } else {
+                    sizeDropdown.removeClass('is-invalid');
+                }
+
+                // Validate lid (only for bottle category)
+                const lidDropdown = $(form).find('input[name="LidId"]:checked');
+                if ($(form).find('.lids-container').length && !lidDropdown.val()) {
+                    isValid = false;
+                    showError(form, '@(SelectedLanguage == "ar" ? "يرجى اختيار الغطاء." : "Please select a lid.")');
+                    $(form).find('.lids-container').addClass('is-invalid');
+                } else {
+                    $(form).find('.lids-container').removeClass('is-invalid');
+                }
+
+                // Validate color
+                const colorInput = $(form).find('input[name="ColorId"]');
+                if (colorInput.length && !$('input[name="ColorId"]:checked').val()) {
+                    isValid = false;
+                    showError(form, '@(SelectedLanguage == "ar" ? "يرجى اختيار اللون." : "Please select a color.")');
+                    $('.color-circle').addClass('is-invalid');
+                } else {
+                    $('.color-circle').removeClass('is-invalid');
+                }
+
+                // Validate quantity
+                const quantityInput = $(form).find('input[name="Quantity"]');
+                if (quantityInput.length && (!quantityInput.val() || quantityInput.val() <= 0)) {
+                    isValid = false;
+                    showError(form, '@(SelectedLanguage == "ar" ? "يجب أن تكون الكمية على الأقل 1." : "Quantity must be at least 1.")');
+                    quantityInput.addClass('is-invalid');
+                } else {
+                    quantityInput.removeClass('is-invalid');
+                }
+
+                return isValid;
+            }
+
+            // Add a border to the selected color circle
+            $('input[name="ColorId"]').on('change', function () {
+                $('.color-circle').removeClass('selected');
+                $(this).parent('.color-circle').addClass('selected');
+            });
+
+            // Handle lid card selection
+            $('.lid-card').on('click', function () {
+                $('.lid-card').removeClass('selected');
+                $(this).addClass('selected');
+                $(this).find('input[type="radio"]').prop('checked', true);
+            });
+
+            // Quantity change functionality for bottle products
+            $('#decrease-quantity').click(function () {
+                const quantityInput = $('#quantity');
+                const currentValue = parseInt(quantityInput.val());
+                if (currentValue > 1) {
+                    quantityInput.val(currentValue - 1);
+                }
+            });
+
+            $('#increase-quantity').click(function () {
+                const quantityInput = $('#quantity');
+                const currentValue = parseInt(quantityInput.val());
+                quantityInput.val(currentValue + 1);
+            });
+
+            // Quantity change functionality for simple products
+            $('#decrease-quantity-simple').click(function () {
+                const quantityInput = $('#quantitySimple');
+                const currentValue = parseInt(quantityInput.val());
+                if (currentValue > 1) {
+                    quantityInput.val(currentValue - 1);
+                }
+            });
+
+            $('#increase-quantity-simple').click(function () {
+                const quantityInput = $('#quantitySimple');
+                const currentValue = parseInt(quantityInput.val());
+                quantityInput.val(currentValue + 1);
+            });
+
+                    $('#buyForm, #buyFormSimple').on('submit', function (e) {
+            e.preventDefault(); // Prevent traditional form submission
+
+            const form = $(this);
+            const formId = form.attr('id');             // Identify the form
+            const formData = form.serialize();          // Serialize form data
+
+            let url = '';
+            let details = '';
+
+            if (formId === 'buyForm') {
+                url = '@Url.Action("OrderRequest", "Home")'; // For OrderRequest
+                details = 'OrderDetails';
+            } else if (formId === 'buyFormSimple') {
+                url = '@Url.Action("SubOrderRequest", "Home")'; // For SubOrderRequest
+                details = 'SubOrderDetails';
+            }
+
+            // Validate the form before sending data
+            if (!validateForm(form)) return;
+
+            // Read selections (works for both forms).
+            const sel = getFormSelection(form);
+            const needsStockCheck = !!(sel.colorId && sel.sizeId); // only for bottles
+
+            // Small helper to perform your original submit (unchanged)
+            function proceedSubmit() {
+                showLoading();
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response && response.success) {
+                            // Redirect to the Order action with the Details parameter in the query string
+                            window.location.href = `@Url.Action("Order", "Home")?Details=${details}`;
+                        } else {
+                            // If your action returns {success:false,error: "..."}
+                            if (response && response.error) {
+                                showError(form, response.error);
+                            }
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error submitting:', error);
+                        showError(form, '@(SelectedLanguage == "ar" ? "حدث خطأ أثناء إرسال الطلب." : "An error occurred while submitting the order.")');
+                    },
+                    complete: function () {
+                        hideLoading();
+                    }
+                });
+            }
+
+            if (!needsStockCheck) {
+                // Simple products (no size/color): submit directly
+                proceedSubmit();
+                return;
+            }
+
+            // Bottle products: check availability first
+            showLoading();
+            $.get('@Url.Action("CheckOptionStock", "Home")', {
+                colorId: sel.colorId,
+                sizeId: sel.sizeId,
+                quantity: sel.qty
+            })
+            .done(function (res) {
+                if (res && res.ok) {
+                    // Enough stock -> go ahead with original submit
+                    proceedSubmit();
+                } else {
+                    // Not enough stock -> show message and stop
+                    const msg = '@(SelectedLanguage == "ar" ? "الكمية المطلوبة غير متوفرة. المتاح: " : "Requested quantity not available. Available: ")' + (res && typeof res.availableQty === 'number' ? res.availableQty : 0);
+                    const selectedLanguage = '@SelectedLanguage';
+                    const confirmButtonText = selectedLanguage === 'ar' ? 'حسناً' : 'OK';
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: msg,
+                        confirmButtonText: confirmButtonText
+                    });
+                    console.error(msg);
+                    hideLoading();
+                }
+            })
+            .fail(function () {
+                // If the check fails (network, etc.), you can either block or allow.
+                // Here we choose to proceed (server will enforce anyway).
+                proceedSubmit();
+            });
+        });
+
+                $('#addToCart').on('click', function () {
+            const form = $(this).closest('form'); // Select the closest form (either buyForm or buyFormSimple)
+            const formId = form.attr('id');       // Identify the form
+            let details = '';
+
+            if (formId === 'buyForm') {
+                details = 'OrderDetails';
+            } else if (formId === 'buyFormSimple') {
+                details = 'SubOrderDetails';
+            }
+
+            const formData = form.serialize(); // Serialize form data
+            const url = '@Url.Action("AddToCart", "Home")'; // URL for the AddToCart action
+
+            // Append the Details parameter to the formData
+            const dataToSend = formData + '&Details=' + encodeURIComponent(details);
+
+            // Validate the form before sending data
+            if (!validateForm(form)) return;
+
+            // Read current selections
+            const sel = getFormSelection(form);
+            const needsStockCheck = !!(sel.colorId && sel.sizeId); // only for bottle products
+
+            // Helper: perform original AddToCart ajax
+            function proceedAddToCart() {
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: dataToSend, // Send the data including Details
+                    success: function (response) {
+                        if (response && response.success) {
+                            alert('@(SelectedLanguage == "ar" ? "تمت إضافة المنتج إلى السلة بنجاح!" : "Product added to cart successfully!")');
+                            window.location.reload();
+                        } else {
+                            showError(form, '@(SelectedLanguage == "ar" ? "فشل إضافة المنتج إلى السلة. يرجى المحاولة مرة أخرى." : "Failed to add the product to the cart. Please try again.")');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error adding to cart:', error);
+                        showError(form, '@(SelectedLanguage == "ar" ? "حدث خطأ أثناء إضافة المنتج إلى السلة." : "An error occurred while adding the product to the cart.")');
+                    },
+                    complete: function () {
+                        hideLoading();
+                    }
+                });
+            }
+
+            // If no size/color (simple products), just proceed
+            if (!needsStockCheck) {
+                showLoading();
+                proceedAddToCart();
+                return;
+            }
+
+            // Bottle products: check availability first
+            showLoading();
+            $.get('@Url.Action("CheckOptionStock", "Home")', {
+                colorId: sel.colorId,
+                sizeId: sel.sizeId,
+                quantity: sel.qty
+            })
+            .done(function (res) {
+                if (res && res.ok) {
+                    // Enough stock -> proceed
+                    proceedAddToCart();
+                } else {
+                    const msg = '@(SelectedLanguage == "ar" ? "الكمية المطلوبة غير متوفرة. المتاح: " : "Requested quantity not available. Available: ")'
+                        + (res && typeof res.availableQty === 'number' ? res.availableQty : 0);
+                    showError(form, msg);
+                    hideLoading();
+                }
+            })
+            .fail(function () {
+                // If the check request fails (network/etc.), you can choose:
+                // A) Proceed anyway and let the server enforce stock (current behavior):
+                // proceedAddToCart();
+                // B) Block and show error (uncomment to fail-closed):
+                // showError(form, '@(SelectedLanguage == "ar" ? "تعذر التحقق من المخزون حالياً. حاول مرة أخرى." : "Could not verify stock right now. Please try again.")');
+                // hideLoading();
+
+                // Default to proceed (server will enforce)
+                proceedAddToCart();
+            });
+        });
+
+            $('#feedbackForm').on('submit', function (e) {
+                e.preventDefault(); // Prevent traditional form submission
+
+                const form = $(this);
+                const formData = form.serializeArray(); // Get form data as an array of key-value pairs
+                const jsonData = {}; // Convert to JSON object
+
+                // Convert form data to JSON
+                $.each(formData, function (index, field) {
+                    jsonData[field.name] = field.value;
+                });
+
+                const url = '@Url.Action("AddFeedback", "Home")'; // URL for the AddFeedback action
+                showLoading();
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    contentType: 'application/json', // Set content type to JSON
+                    data: JSON.stringify(jsonData), // Convert JSON object to string
+                    success: function (response) {
+                        if (response.feedbackId) {
+                            alert('@(SelectedLanguage == "ar" ? "تم إرسال التعليق بنجاح!" : "Feedback submitted successfully!")');
+                            form.trigger("reset"); // Reset the form
+                        } else {
+                            showError(form, '@(SelectedLanguage == "ar" ? "فشل إرسال التعليق. يرجى المحاولة مرة أخرى." : "Failed to submit feedback. Please try again.")');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error submitting feedback:', error);
+                        showError(form, '@(SelectedLanguage == "ar" ? "حدث خطأ أثناء إرسال التعليق. يرجى المحاولة مرة أخرى." : "An error occurred while submitting feedback. Please try again.")');
+                    },
+                    complete: function() {
+                        hideLoading();
+                    }
+                });
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            // Handle click on color circles
+            $('.color-circle').on('click', function () {
+                // Check if the clicked color is sold out
+                if ($(this).hasClass('sold-out')) {
+                    const selectedLanguage = '@SelectedLanguage'; // Assuming SelectedLanguage is a Razor variable
+                    const message = selectedLanguage === 'ar' ? 'هذا اللون غير متوفر!' : 'This color is sold out!';
+                    const confirmButtonText = selectedLanguage === 'ar' ? 'حسناً' : 'OK';
+
+                    // Show SweetAlert notification
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: message,
+                        confirmButtonText: confirmButtonText
+                    });
+                }
+            });
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+            // Function to fetch and update images based on selected filters
+            function updateImages() {
+                const productId = @product.Id; // Get the product ID from the Razor variable
+                const sizeId = $('#size').val();
+                // const lidId = $('input[name="LidId"]:checked').val();
+                const lidId = 4; // fixed for original lid and above is the original code
+                const colorId = $('input[name="ColorId"]:checked').val();
+
+                // Show spinner
+                const spinner = `<div class="spinner-container">
+                                    <div class="spinner-border text-dark" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </div>`;
+                $('#productCarousel').append(spinner);
+
+                // Make an AJAX request to fetch filtered images
+                $.ajax({
+                    url: '@Url.Action("GetFilteredBottleImages", "Home")', // Replace with your controller name
+                    type: 'GET',
+                    data: {
+                        productId: productId, // Pass the productId
+                        sizeId: sizeId,
+                        lidId: lidId,
+                        colorId: colorId
+                    },
+                    success: function (response) {
+                        // Clear existing images
+                        $('#productCarousel .carousel-inner').empty();
+
+                        // If no images are returned, use the default product images
+                        if (response.length === 0) {
+                            const defaultImages = @Html.Raw(Json.Serialize(product.ImageUrls));
+                            defaultImages.forEach((imgUrl, index) => {
+                                const activeClass = index === 0 ? 'active' : '';
+                                $('#productCarousel .carousel-inner').append(`
+                                    <div class="carousel-item ${activeClass}">
+                                        <img src="/File/ColorsImg/${imgUrl}" class="d-block w-100" loading="lazy" alt="Product Image">
+                                    </div>
+                                `);
+                            });
+                        } else {
+                            // Add new images to the carousel
+                            response.forEach((img, index) => {
+                                const activeClass = index === 0 ? 'active' : '';
+                                $('#productCarousel .carousel-inner').append(`
+                                    <div class="carousel-item ${activeClass}">
+                                        <img src="/File/ColorsImg/${img.imgUrlFront}" class="d-block w-100" loading="lazy" alt="Product Image">
+                                    </div>
+                                `);
+                            });
+                        }
+
+                        // Reinitialize the carousel if needed
+                        $('#productCarousel').carousel();
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error fetching filtered images:', error);
+                    },
+                    complete: function () {
+                        // Hide spinner after the request is complete
+                        $('.spinner-container').remove();
+                    }
+                });
+            }
+
+            // Attach event listeners to filter dropdowns and color circles
+            $('#size').on('change', updateImages);
+            $('input[name="ColorId"]').on('change', function () {
+    const colorId = parseInt($(this).val(), 10);
+    updateSizesForColor(colorId);  // <- NEW
+    updateImages();                // existing function to refresh images
+});
+
+// Also run once on load (for the initially checked color, if any)
+$(function () {
+    const initColorId = parseInt($('input[name="ColorId"]:checked').val() || '0', 10);
+    if (initColorId) updateSizesForColor(initColorId);
+});
+            $('input[name="LidId"]').on('change', updateImages);
+
+            // Also trigger when lid card is clicked
+            $('.lid-card').on('click', function() {
+                setTimeout(updateImages, 100); // Small delay to ensure radio button is checked
+            });
+        });
+                function updateSizesForColor(colorId) {
+            if (!colorId) return;
+
+            $.ajax({
+                url: '@Url.Action("GetColorAvailability", "Home")',
+                type: 'GET',
+                data: { colorId: colorId },
+                success: function (avail) {
+                    // Build size->qty map
+                    const map = new Map((avail || []).map(a => [a.sizeId, a.stockQty]));
+
+                    // Disable/enable sizes based on qty for THIS color
+                    $('#size option').each(function () {
+                        const sid = parseInt($(this).val(), 10);
+                        if (!sid) return; // skip placeholder
+                        const qty = map.get(sid) || 0;
+                        const sold = qty <= 0;
+
+                        // Disable the option if sold out
+                        $(this).prop('disabled', sold);
+
+                        // Optionally mark text
+                        const baseText = $(this).text().replace(/\s-\sSold\s*out$/i, '').trim();
+                        $(this).text(sold ? (baseText + ' - Sold out') : baseText);
+                    });
+
+                    // If currently selected size is sold out now, pick the first available size
+                    const selected = parseInt($('#size').val() || '0', 10);
+                    const selectedQty = map.get(selected) || 0;
+                    if (!selected || selectedQty <= 0) {
+                        const firstAvailable = $('#size option').filter(function () {
+                            const sid = parseInt($(this).val(), 10);
+                            if (!sid) return false;
+                            return (map.get(sid) || 0) > 0 && !$(this).prop('disabled');
+                        }).first();
+
+                        if (firstAvailable.length) {
+                            $('#size').val(firstAvailable.val()).trigger('change');
+                        } else {
+                            // No sizes available for this color: mark the color as sold-out
+                            const $label = $(`.color-circle input[value="${colorId}"]`).parent();
+                            $label.addClass('sold-out');
+                            $label.find('.sold-out-mark').show();
+                            // also clear size selection
+                            $('#size').val('');
+                        }
+                    }
+
+                    // Also reflect color sold-out badge if ALL sizes are 0
+                    const anyAvailable = Array.from(map.values()).some(q => q > 0);
+                    const $label = $(`.color-circle input[value="${colorId}"]`).parent();
+                    $label.toggleClass('sold-out', !anyAvailable);
+                    $label.find('.sold-out-mark').toggle(!anyAvailable);
+                    $label.find('input[type=radio]').prop('disabled', !anyAvailable);
+                },
+                error: function (xhr, status, err) {
+                    console.error('Error fetching color availability:', err);
+                }
+            });
+        }
+
+    </script> *@
+
+}

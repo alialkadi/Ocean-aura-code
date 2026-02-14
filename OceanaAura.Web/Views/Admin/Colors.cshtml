@@ -1,0 +1,638 @@
+﻿@{
+    Layout = "../Shared/_AdminLayout.cshtml";
+}
+<link href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<style>
+    /* Field wrapper */
+    .admin-field {
+        display: grid;
+        gap: .35rem;
+        width: 100%;
+        max-width: 420px; /* expands on large screens, shrinks on mobile */
+    }
+
+    /* Label + small hint */
+    .admin-label {
+        font-weight: 600;
+        font-size: .9rem;
+        color: var(--bs-emphasis-color);
+    }
+
+    .admin-hint {
+        font-size: .8rem;
+        color: var(--bs-secondary-color);
+    }
+
+    /* Select wrapper w/ leading icon */
+    .admin-select-wrapper {
+        position: relative;
+    }
+
+    .admin-select-icon {
+        position: absolute;
+        inset-inline-start: .75rem; /* left in LTR, right in RTL */
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: .95rem;
+        color: var(--bs-secondary-color);
+        pointer-events: none;
+    }
+
+    /* The select itself */
+    .admin-select.form-select {
+        padding-inline-start: 2.25rem; /* room for the icon */
+        border-radius: .75rem;
+        border: 1px solid var(--bs-border-color);
+        background-color: var(--bs-body-bg);
+        transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+        min-height: 2.25rem; /* compact for admin */
+    }
+
+        .admin-select.form-select:focus {
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .15);
+        }
+
+        .admin-select.form-select:disabled {
+            background-color: var(--bs-tertiary-bg);
+            color: var(--bs-secondary-color);
+            cursor: not-allowed;
+        }
+
+    /* Make it full width on small screens; let container limit width */
+    @@media (max-width: 576px) {
+        .admin-field
+
+    {
+        max-width: 100%;
+    }
+
+    }
+
+    /* RTL support */
+    [dir="rtl"] .admin-select-icon {
+        inset-inline-start: auto;
+        inset-inline-end: .75rem;
+    }
+
+    [dir="rtl"] .admin-select.form-select {
+        padding-inline-start: .75rem;
+        padding-inline-end: 2.25rem;
+    }
+</style>
+
+<div class="w-100">
+    <!-- Page Heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Colors</h1>
+        <a asp-action="AddColor" asp-controller="Admin" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+            <i class="fas fa-plus fa-sm text-white-50"></i> Product Colors
+        </a>
+    </div>
+    <hr />
+
+    <!-- DataTable -->
+    <table id="colorsTable" class="table table-striped table-bordered dt-responsive nowrap" style="width:100%">
+        <thead>
+            <tr>
+                <th>ImageUrl</th>
+                <th>Name En</th>
+                <th>Name Ar</th>
+                <th>Is Sold Out</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</div>
+<div class="modal fade" id="manageSizesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="sizeStockForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        Manage Sizes for <span id="modalColorName"></span>
+                        <small class="text-muted">— <span id="modalRegionName"></span></small>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="modalColorId" />
+                    <input type="hidden" id="modalRegionId" />
+
+                    <!-- NEW: Region chooser -->
+                    <div class="admin-field mb-3">
+                        <label for="modalRegionSelect" class="admin-label">Region</label>
+                        <div class="admin-select-wrapper">
+                            <i class="fa-solid fa-globe admin-select-icon" aria-hidden="true"></i>
+                            <select id="modalRegionSelect" class="form-select form-select-sm admin-select">
+                                <option value="">-- Select region --</option>
+                                @* (Optional) render regions server-side here *@
+                            </select>
+                        </div>
+                        <div class="admin-hint">Choose the country/region for this stock.</div>
+                    </div>
+
+
+                    <div id="sizesList" class="list-group"></div>
+                    <small class="text-white d-block mt-2">Set stock to 0 to mark as “Sold out”.</small>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" disabled id="saveBtn">Save changes</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+@section ScriptsAuth {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        (function () {
+          const $colorsTable = $('#colorsTable');
+          const $manageModal = $('#manageSizesModal');
+          const $sizesList = $('#sizesList');
+          const $saveBtn = $('#saveBtn');
+          const $modalColorId = $('#modalColorId');
+          const $modalRegionId = $('#modalRegionId');
+          const $modalColorName = $('#modalColorName');
+          const $modalRegionName = $('#modalRegionName');
+          const $modalRegionSelect = $('#modalRegionSelect');
+
+          // -------------- Helpers --------------
+          function csrf() { return $('input[name="__RequestVerificationToken"]').val(); }
+
+          // Load regions into modal select (only once unless empty)
+          function loadRegionsIntoModal() {
+            if ($modalRegionSelect.children('option').length > 1) return; // already loaded (or server-rendered)
+            $.get('@Url.Action("GetRegions", "Admin")')
+              .done(function (regions) {
+                (regions || []).forEach(r => {
+                  $modalRegionSelect.append(`<option value="${r.id}">${r.name}</option>`);
+                });
+              })
+              .fail(function () {
+                Swal.fire('Error', 'Unable to load regions.', 'error');
+              });
+          }
+
+                 function renderSizesFor(colorId, regionId) {
+          $('#sizesList').empty();
+          $('#saveBtn').prop('disabled', true);
+
+          if (!regionId) return;
+
+          $.get('@Url.Action("GetColorSizes", "Admin")', { colorId, regionId })
+            .done(function (list) {
+              // If size catalog itself is empty, tell the admin
+              if (!list || !list.length) {
+                $('#sizesList').html(`
+                  <div class="alert alert-warning small mb-0">
+                    No sizes defined yet. Please add sizes in the catalog first.
+                  </div>
+                `);
+                return;
+              }
+
+              list.forEach(item => {
+                const sold = (item.stockQty || 0) <= 0;
+                $('#sizesList').append(`
+                  <div class="list-group-item d-flex align-items-center justify-content-between">
+                    <div>
+                      <div class="fw-semibold">${item.sizeName}</div>
+                      <small class="text-muted">SizeId: ${item.sizeId}</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                      <input type="number" class="form-control form-control-sm stock-input"
+                             min="0" value="${item.stockQty}" style="width:90px"
+                             data-size-id="${item.sizeId}">
+                      ${sold ? '<span class="badge bg-secondary">Sold out</span>' : '<span class="badge bg-success">Available</span>'}
+                    </div>
+                  </div>
+                `);
+              });
+              $('#saveBtn').prop('disabled', false);
+            })
+            .fail(function () {
+              Swal.fire('Error', 'Failed to load sizes for this region.', 'error');
+            });
+        }
+
+
+          // -------------- DataTable --------------
+          const table = $colorsTable.DataTable({
+            serverSide: true,
+            processing: true,
+            ajax: {
+              url: '@Url.Action("GetAllColors", "Admin")',
+              type: 'POST',
+              datatype: 'json'
+            },
+            scrollX: true,
+            responsive: true,
+            columns: [
+              {
+                data: 'imageUrl',
+                orderable: false,
+                name: 'Details',
+                autoWidth: true,
+                render: function (data) {
+                  if (!data) {
+                    return '<div style="width:40px;height:40px;object-fit:cover">No Image</div>';
+                  }
+                  return `<img src="/File/ColorsImg/${data}" loading="lazy" style="width:40px;height:40px;object-fit:cover;">`;
+                }
+              },
+              { data: 'nameEn', name: 'NameEn', autoWidth: true },
+              { data: 'nameAr', name: 'NameAr', autoWidth: true },
+              {
+                data: 'isSoldOut',
+                name: 'IsSoldOut',
+                autoWidth: true,
+                render: function (data, type, row) {
+                  return `
+                    <button class="btn btn-sm btn-outline-primary manage-sizes"
+                            data-color-id="${row.id}" data-color-name="${row.nameEn}">
+                      Manage Sizes
+                    </button>
+                  `;
+                }
+              },
+              {
+                data: null,
+                orderable: false,
+                render: function (data, type, row) {
+                  return `
+                    <a href="#" class="delete-color" data-id="${row.id}" data-imgurl="${row.imageUrl}">
+                      <i class="fas fa-trash text-danger"></i>
+                    </a>
+                  `;
+                }
+              }
+            ]
+          });
+
+          // -------------- Manage Sizes: open modal --------------
+          $(document).on('click', '.manage-sizes', function () {
+            const colorId = $(this).data('color-id');
+            const colorName = $(this).data('color-name');
+
+            // reset modal fields
+            $modalColorId.val(colorId);
+            $modalColorName.text(colorName);
+            $modalRegionId.val('');
+            $modalRegionName.text('');
+            $modalRegionSelect.val('');
+            $sizesList.empty();
+            $saveBtn.prop('disabled', true);
+
+            loadRegionsIntoModal();
+
+            new bootstrap.Modal($manageModal[0]).show();
+          });
+
+          // -------------- Region selected inside modal --------------
+          $modalRegionSelect.on('change', function () {
+            const regionId = parseInt($(this).val() || '0', 10);
+            const regionName = $(this).find('option:selected').text();
+            const colorId = parseInt($modalColorId.val() || '0', 10);
+
+            $modalRegionId.val(regionId || '');
+            $modalRegionName.text(regionId ? regionName : '');
+            $sizesList.empty();
+            $saveBtn.prop('disabled', true);
+
+            if (regionId && colorId) {
+              renderSizesFor(colorId, regionId);
+            }
+          });
+
+          // -------------- Save stock for all sizes --------------
+          $('#sizeStockForm').on('submit', function (e) {
+            e.preventDefault();
+
+            const colorId = parseInt($modalColorId.val(), 10);
+            const regionId = parseInt($modalRegionId.val(), 10);
+
+            if (!regionId) {
+              Swal.fire('Region required', 'Please select a region first.', 'info');
+              return;
+            }
+
+            const payloads = [];
+            $sizesList.find('.stock-input').each(function () {
+              const sizeId = parseInt($(this).data('size-id'), 10);
+              const qty = parseInt($(this).val(), 10) || 0;
+              payloads.push({ colorId, sizeId, regionId, stockQty: qty, rowVersion: null });
+            });
+
+            const requests = payloads.map(p =>
+              $.ajax({
+                url: '@Url.Action("SetColorSizeStock", "Admin")',
+                type: 'PUT',
+                contentType: 'application/json',
+                headers: { 'RequestVerificationToken': csrf() },
+                data: JSON.stringify(p)
+              })
+            );
+
+            Promise.allSettled(requests).then(results => {
+              const failed = results.filter(r => r.status !== 'fulfilled');
+              if (failed.length) {
+                Swal.fire('Partial Save', 'Some sizes failed to save. Please retry.', 'warning');
+              } else {
+                Swal.fire('Saved', 'All changes saved successfully.', 'success');
+              }
+              table.ajax.reload(null, false);
+              bootstrap.Modal.getInstance($manageModal[0]).hide();
+            });
+          });
+
+          // -------------- Delete color --------------
+          $colorsTable.on('click', '.delete-color', function (e) {
+            e.preventDefault();
+            const colorId = $(this).data('id');
+            const imgUrl = $(this).data('imgurl');
+
+            Swal.fire({
+              title: 'Are you sure?',
+              text: 'This action cannot be undone!',
+              icon: 'warning',
+              showCancelButton: true,
+              confirmButtonColor: '#d33',
+              cancelButtonColor: '#3085d6',
+              confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+              if (!result.isConfirmed) return;
+
+              $.ajax({
+                url: '@Url.Action("DeleteColor", "Admin")',
+                type: 'POST',
+                data: { id: colorId, imgUrl: imgUrl }
+              })
+              .done(function (res) {
+                if (res && res.success) {
+                  Swal.fire('Deleted!', res.message || 'Color deleted.', 'success');
+                  table.ajax.reload(null, false);
+                } else {
+                  Swal.fire('Error!', (res && res.message) || 'Unable to delete color.', 'error');
+                }
+              })
+              .fail(function () {
+                Swal.fire('Error!', 'Unable to delete color.', 'error');
+              });
+            });
+          });
+
+          // -------------- Update sold-out status (unchanged) --------------
+          window.updateColorSoldOutStatus = function (colorId, isSoldOut) {
+            Swal.fire({
+              title: 'Are you sure?',
+              text: 'Do you want to update the color status?',
+              icon: 'warning',
+              showCancelButton: true,
+              confirmButtonColor: '#3085d6',
+              cancelButtonColor: '#d33',
+              confirmButtonText: 'Yes, update it!',
+              cancelButtonText: 'No'
+            }).then((result) => {
+              if (!result.isConfirmed) return;
+
+              $.ajax({
+                url: '/Admin/UpdateColorSoldOutStatus',
+                type: 'PUT',
+                data: { id: colorId, isSoldOut: isSoldOut }
+              })
+              .done(function (res) {
+                table.ajax.reload(null, false);
+                Swal.fire({ icon: 'success', title: 'Status Updated', text: res.message || 'Updated.' });
+              })
+              .fail(function (xhr) {
+                const msg = (xhr.responseJSON && xhr.responseJSON.Error) || 'An error occurred while updating the color status.';
+                Swal.fire({ icon: 'error', title: 'Error', text: msg });
+              });
+            });
+          };
+        })();
+    </script>
+}
+
+
+@* 
+@section ScriptsAuth {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+                // open modal and fetch sizes availability
+        $(document).on('click', '.manage-sizes', function(){
+          const colorId = $(this).data('color-id');
+          const colorName = $(this).data('color-name');
+          $('#modalColorId').val(colorId);
+          $('#modalColorName').text(colorName);
+          $('#sizesList').empty();
+
+          $.get('@Url.Action("GetColorSizes", "Admin")', { colorId }, function(list){
+            list.forEach(item => {
+              const sold = item.stockQty <= 0;
+              $('#sizesList').append(`
+                <div class="list-group-item d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="fw-semibold">${item.sizeName}</div>
+                    <small class="text-muted">SizeId: ${item.sizeId}</small>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <input type="number" class="form-control form-control-sm stock-input"
+                           min="0" value="${item.stockQty}" style="width:90px"
+                           data-size-id="${item.sizeId}">
+                    ${sold ? '<span class="badge bg-secondary">Sold out</span>' : '<span class="badge bg-success">Available</span>'}
+                  </div>
+                </div>
+              `);
+            });
+            const modal = new bootstrap.Modal(document.getElementById('manageSizesModal'));
+            modal.show();
+          });
+        });
+
+        // submit all changed stocks
+        $('#sizeStockForm').on('submit', function(e){
+          e.preventDefault();
+          const colorId = parseInt($('#modalColorId').val(), 10);
+          const token = $('input[name="__RequestVerificationToken"]').val();
+
+          const payloads = [];
+          $('#sizesList .stock-input').each(function(){
+            const sizeId = parseInt($(this).data('size-id'), 10);
+            const qty = parseInt($(this).val(), 10) || 0;
+            payloads.push({ colorId, sizeId, stockQty: qty, rowVersion: null });
+          });
+
+          // save sequentially (simple); or batch on the server if you prefer
+          const requests = payloads.map(p =>
+            $.ajax({
+              url: '@Url.Action("SetColorSizeStock", "Admin")',
+              type: 'PUT',
+              contentType: 'application/json',
+              headers: { 'RequestVerificationToken': token },
+              data: JSON.stringify(p)
+            })
+          );
+
+          Promise.allSettled(requests).then(results => {
+            const failed = results.filter(r => r.status !== 'fulfilled');
+            if (failed.length) {
+              Swal.fire('Partial Save', 'Some sizes failed to save. Please retry.', 'warning');
+            } else {
+              Swal.fire('Saved', 'All changes saved successfully.', 'success');
+            }
+            $('#colorsTable').DataTable().ajax.reload(null, false);
+            bootstrap.Modal.getInstance(document.getElementById('manageSizesModal')).hide();
+          });
+        });
+
+        $(document).ready(function () {
+            // Initialize DataTable
+            var table = $('#colorsTable').DataTable({
+                "serverSide": true,
+                "processing": true,
+                "ajax": {
+                    "url": "@Url.Action("GetAllColors", "Admin")",
+                    "type": "POST",
+                    "datatype": "json"
+                },
+                "scrollX": true,
+                "responsive": true,
+                "columns": [
+                    {
+                        "data": "imageUrl",
+                        "orderable": false,
+                        "name": "Details",
+                        "autoWidth": true,
+                        "render": function (data) {
+                            if (!data) {
+                                return '<div style="width: 40px; height: 40px; object-fit: cover">No Image</div>';
+                            } else {
+                                return `<img src="/File/ColorsImg/${data}" loading="lazy" style="width: 40px; height: 40px; object-fit: cover;">`;
+                            }
+                        }
+                    },
+                    { "data": "nameEn", "name": "NameEn", "autoWidth": true },
+                    { "data": "nameAr", "name": "NameAr", "autoWidth": true },
+                    {
+                        "data": "isSoldOut",
+                        "name": "IsSoldOut",
+                        "autoWidth": true,
+                        "render": function (data, type, row) {
+                            return `
+                                  <button class="btn btn-sm btn-outline-primary manage-sizes"
+                data-color-id="${row.id}" data-color-name="${row.nameEn}">
+          Manage Sizes
+        </button>
+                            `;
+                        }
+                    },
+                    {
+                        "data": null,
+                        "orderable": false,
+                        "render": function (data, type, row) {
+                            return `
+                                <a href="#" class="delete-color" data-id="${row.id}" data-imgurl="${row.imageUrl}">
+                                    <i class="fas fa-trash text-danger"></i>
+                                </a>
+                            `;
+                        }
+                    }
+                ]
+            });
+
+            // Handle delete-color button click
+            $('#colorsTable').on('click', '.delete-color', function (e) {
+                e.preventDefault();
+                var colorId = $(this).data('id');
+                var imgUrl = $(this).data('imgurl');
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "This action cannot be undone!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '@Url.Action("DeleteColor", "Admin")',
+                            type: 'POST',
+                            data: { id: colorId, imgUrl: imgUrl },
+                            success: function (response) {
+                                if (response.success) {
+                                    Swal.fire('Deleted!', response.message, 'success');
+                                    table.ajax.reload();
+                                } else {
+                                    Swal.fire('Error!', response.message, 'error');
+                                }
+                            },
+                            error: function () {
+                                Swal.fire('Error!', 'Unable to delete color.', 'error');
+                            }
+                        });
+                    }
+                });
+            });
+        });
+
+        function updateColorSoldOutStatus(colorId, isSoldOut) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "Do you want to update the color status?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, update it!',
+                cancelButtonText: 'No'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/Admin/UpdateColorSoldOutStatus`,
+                        type: 'PUT',
+                        data: { id: colorId, isSoldOut: isSoldOut },
+                        success: function (response) {
+                            $('#colorsTable').DataTable().ajax.reload();
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Status Updated',
+                                text: response.message,
+                            });
+                        },
+                        error: function (xhr) {
+                            var errorMessage = xhr.responseJSON?.Error || "An error occurred while updating the color status.";
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: errorMessage,
+                            });
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+} *@

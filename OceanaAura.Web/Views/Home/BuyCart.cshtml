@@ -1,0 +1,556 @@
+﻿@{
+    Layout = "../Shared/_Layout.cshtml";
+    var Regions = ViewBag.Regions as List<OceanaAura.Web.Models.BuyVM.RegionVM>;
+    var Payments = ViewBag.Payments as OceanaAura.Web.Models.BuyVM.deliveryFee;
+    var CartSummaryList = ViewBag.CartSummaryList as List<OceanaAura.Web.Models.BuyVM.OrderSummary>;
+    var SelectedRegionPage = ViewBag.SelectedRegionPage;
+    var Colors = ViewBag.Colors as List<OceanaAura.Web.Models.Colors.ColorVM>;
+    var showSweetAlert = ViewBag.ShowSweetAlert; // Get the ViewBag condition
+    var SelectedLanguage = ViewBag.SelectedLanguage; // Get the selected language
+    var TotalLidPricing = CartSummaryList.Sum(x => (x.LidPrice * x.Quantity));
+}
+@model OceanaAura.Web.Models.BuyVM.CartsOrder
+
+<div class="container mt-5">
+    <div class="row">
+        <!-- Left Side: Contact, Delivery, Shipping, Payment -->
+        <div class="col-lg-8">
+            <div class="p-4 bg-light">
+                <h3 class="mb-4">
+                    @if (SelectedLanguage == "ar")
+                    {
+                        <span>الدفع</span> <!-- Arabic text -->
+                    }
+                    else
+                    {
+                        <span>Checkout</span> <!-- English text -->
+                    }
+                </h3>
+                <!-- Contact Section -->
+                <h4>
+                    @if (SelectedLanguage == "ar")
+                    {
+                        <span>معلومات الاتصال</span> <!-- Arabic text -->
+                    }
+                    else
+                    {
+                        <span>Contact</span> <!-- English text -->
+                    }
+                </h4>
+                <form method="post" asp-action="BuyCart" asp-controller="Home" class="needs-validation" novalidate>
+                    <!-- Contact Section -->
+                    <div class="form-group mb-4">
+                        <input type="email" class="form-control" id="Email" name="Email" asp-for="Email" placeholder="@(SelectedLanguage == "ar" ? "البريد الإلكتروني" : "Email")" required>
+                        <div class="invalid-feedback">
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>يرجى تقديم بريد إلكتروني صالح.</span> <!-- Arabic text -->
+                            }
+                            else
+                            {
+                                <span>Please provide a valid email.</span> <!-- English text -->
+                            }
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <!-- Delivery Section -->
+                    <h4>
+                        @if (SelectedLanguage == "ar")
+                        {
+                            <span>التوصيل</span> <!-- Arabic text -->
+                        }
+                        else
+                        {
+                            <span>Delivery</span> <!-- English text -->
+                        }
+                    </h4>
+                    <select id="CountryRegion" class="form-select mt-3 mb-3" asp-for="RegionId" required disabled>
+                        @foreach (var region in Regions)
+                        {
+                            if (SelectedRegionPage == "Jordan" && region.NameEn == "Jordan")
+                            {
+                                <option value="@region.Id" data-region-name="@region.NameEn" selected>@region.NameEn</option>
+                            }
+                            else if (SelectedRegionPage == "United Arab Emirates" && region.NameEn == "United Arab Emirates")
+                            {
+                                <option value="@region.Id" data-region-name="@region.NameEn" selected>@region.NameEn</option>
+                            }
+                            else
+                            {
+                                <option value="@region.Id" data-region-name="@region.NameEn">@region.NameEn</option>
+                            }
+                        }
+                    </select>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <input type="text" class="form-control" id="FirstName" name="FirstName" asp-for="FirstName" placeholder="@(SelectedLanguage == "ar" ? "الاسم الأول" : "First name")" required>
+                            <div class="invalid-feedback">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>الاسم الأول مطلوب.</span> <!-- Arabic text -->
+                                }
+                                else
+                                {
+                                    <span>First name is required.</span> <!-- English text -->
+                                }
+                            </div>
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <input type="text" class="form-control" id="LastName" name="LastName" asp-for="LastName" placeholder="@(SelectedLanguage == "ar" ? "الاسم الأخير" : "Last name")" required>
+                            <div class="invalid-feedback">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>الاسم الأخير مطلوب.</span> <!-- Arabic text -->
+                                }
+                                else
+                                {
+                                    <span>Last name is required.</span> <!-- English text -->
+                                }
+                            </div>
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <input type="text" class="form-control" id="Address" name="Address" asp-for="Address" placeholder="@(SelectedLanguage == "ar" ? "العنوان" : "Address")" required>
+                        <div class="invalid-feedback">
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>يرجى إدخال عنوانك.</span> <!-- Arabic text -->
+                            }
+                            else
+                            {
+                                <span>Please enter your address.</span> <!-- English text -->
+                            }
+                        </div>
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <input type="text" class="form-control" id="Apartment" name="Apartment" asp-for="Apartment" placeholder="@(SelectedLanguage == "ar" ? "الشقة، الطابق، إلخ. (اختياري)" : "Apartment, suite, etc. (optional)")">
+                        <span asp-validation-for="Apartment" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <input type="text" class="form-control" id="City" name="City" asp-for="City" placeholder="@(SelectedLanguage == "ar" ? "المدينة" : "City")" required>
+                            <div class="invalid-feedback">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>المدينة مطلوبة.</span> <!-- Arabic text -->
+                                }
+                                else
+                                {
+                                    <span>City is required.</span> <!-- English text -->
+                                }
+                            </div>
+                            <span asp-validation-for="City" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <input type="text" class="form-control" id="PostalCode" name="PostalCode" asp-for="PostalCode" placeholder="@(SelectedLanguage == "ar" ? "الرمز البريدي (اختياري)" : "Postal code (optional)")">
+                            <span asp-validation-for="PostalCode" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <input type="tel" class="form-control" id="Phone" name="PhoneNumber" asp-for="PhoneNumber" placeholder="@(SelectedLanguage == "ar" ? "رقم الهاتف" : "Phone number")" required>
+                        <div class="invalid-feedback">
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>يرجى تقديم رقم هاتف.</span> <!-- Arabic text -->
+                            }
+                            else
+                            {
+                                <span>Please provide a phone number.</span> <!-- English text -->
+                            }
+                        </div>
+                        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                    </div>
+
+                    <!-- Payment Section -->
+                    <h4>
+                        @if (SelectedLanguage == "ar")
+                        {
+                            <span>الدفع</span> <!-- Arabic text -->
+                        }
+                        else
+                        {
+                            <span>Payment</span> <!-- English text -->
+                        }
+                    </h4>
+                    <div class="form-group">
+                        <label>@(SelectedLanguage == "ar" ? "طريقة الدفع" : "Payment Method")</label>
+
+                        <!-- Payment on Delivery -->
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   asp-for="IsOnlinePayment"
+                                   value="false"
+                                   id="payOnDelivery"
+                                   checked style="margin-left:0;" />
+                            <label class="form-check-label" for="payOnDelivery">
+                                @(SelectedLanguage == "ar" ? "الدفع عند الاستلام" : "Payment on Delivery")
+                            </label>
+                        </div>
+
+                        <!-- Online Payment -->
+                        @if (SelectedRegionPage == "United Arab Emirates")
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       asp-for="IsOnlinePayment"
+                                       value="true"
+                                       id="onlinePayment" style="margin-left:0;" />
+                                <label class="form-check-label" for="onlinePayment">
+                                    @(SelectedLanguage == "ar" ? "الدفع الإلكترونية" : "Online Payment")
+                                </label>
+                            </div>
+                        }
+
+                    </div>
+                    <!-- Refund and Exchange Policy -->
+                    <div class="card mb-4 bg-transparent border-0">
+                        <div class="card-body">
+                            <h5 class="card-title text-black fw-bold">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span class="fw-bold">سياسة الاسترجاع والاستبدال</span> <!-- Arabic text -->
+                                }
+                                else
+                                {
+                                    <span>Refund and Exchange Policy</span> <!-- English text -->
+                                }
+                            </h5>
+                            <p class="card-text">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>
+                                        نريدك أن تكون راضيًا عن شرائك. توضح سياسة الاسترجاع والاستبدال هذه الظروف التي يمكنك بموجبها طلب استرداد أو استبدال.
+                                        <br><br>
+                                        <strong>الأهلية للاسترداد:</strong>
+                                        <br>
+                                        - يجب إرجاع المنتجات أو الخدمات خلال يومين من الشراء.
+                                        <br>
+                                        - يجب أن تكون المنتجات غير مستخدمة وبحالتها الأصلية.
+                                        <br>
+                                        - قد لا تكون المنتجات الرقمية قابلة للاسترداد إلا إذا كانت معيبة.
+                                        <br><br>
+                                        <strong>كيفية طلب الاسترداد:</strong> اتصل بفريق خدمة العملاء على [معلومات الاتصال الخاصة بك] مع تفاصيل طلبك وسبب الاسترداد. سيقوم فريقنا بتقييم طلبك.
+                                        <br><br>
+                                        <strong>عملية الاسترداد:</strong> بمجرد الموافقة، سيتم إصدار المبالغ المستردة إلى طريقة الدفع الأصلية. عادةً ما تستغرق المبالغ المستردة [عدد] أيام عمل للمعالجة.
+                                    </span> <!-- Arabic text -->
+                                }
+                                else
+                                {
+                                    <span>
+                                        We want you to be satisfied with your purchase. This Refund and Exchange Policy outlines the circumstances under which you can request a refund or exchange.
+                                        <br><br>
+                                        <strong>Eligibility for Refund:</strong>
+                                        <br>
+                                        - Products or services must be returned within 2 days of purchase.
+                                        <br>
+                                        - Products must be unused and in original condition.
+                                        <br>
+                                        - Digital products may be non-refundable unless defective.
+                                        <br><br>
+                                        <strong>How to Request a Refund:</strong> Contact our customer service team at [Your Contact Info] with your order details and reason for refund. Our team will assess your request.
+                                        <br><br>
+                                        <strong>Refund Process:</strong> Once approved, refunds will be issued to the original payment method. Refunds typically take [number] business days to process.
+                                    </span> <!-- English text -->
+                                }
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Shipping Policy -->
+                    <div class="card mb-4 bg-transparent border-0">
+                        <div class="card-body">
+                            <h5 class="card-title text-black fw-bold">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>سياسة الشحن</span> <!-- Arabic text -->
+                                }
+                                else
+                                {
+                                    <span>Shipping Policy</span> <!-- English text -->
+                                }
+                            </h5>
+                            <p class="card-text">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>
+                                        <strong>وقت الشحن:</strong> يتم معالجة الطلبات خلال 1-3 أيام عمل. تختلف أوقات الشحن حسب موقعك، عادةً بين [X] و [Y] يومًا.
+                                        <br><br>
+                                        <strong>رسوم الشحن:</strong>
+                                        <br>
+                                        - شحن مجاني للطلبات التي تزيد عن [$X].
+                                        <br>
+                                        - رسوم شحن قياسية بقيمة [$X] تنطبق على الطلبات الأقل من [$X].
+                                    </span> <!-- Arabic text -->
+                                }
+                                else
+                                {
+                                    <span>
+                                        <strong>Shipping Time:</strong> Orders are processed within 1-3 business days. Shipping times vary depending on your location, typically between [X] and [Y] days.
+                                        <br><br>
+                                        <strong>Shipping Fees:</strong>
+                                        <br>
+                                        - Free shipping on orders over [$X].
+                                        <br>
+                                        - Standard shipping fee of [$X] applies to orders under [$X].
+                                    </span> <!-- English text -->
+                                }
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Checkbox for Agreement -->
+                    <div class="form-check mb-4">
+                        <input class="form-check-input m-0" type="checkbox" id="agreeToPolicy" required>
+                        <label class="form-check-label" for="agreeToPolicy">
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>أوافق على سياسة الاسترجاع والاستبدال وسياسة الشحن.</span> <!-- Arabic text -->
+                            }
+                            else
+                            {
+                                <span>I agree to the Refund and Exchange Policy and Shipping Policy.</span> <!-- English text -->
+                            }
+                        </label>
+                        <div class="invalid-feedback">
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>يجب الموافقة على السياسات قبل إكمال الطلب.</span> <!-- Arabic text -->
+                            }
+                            else
+                            {
+                                <span>You must agree to the policies before completing the order.</span> <!-- English text -->
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Complete Order Button -->
+                    <button type="submit" class="btn btn-dark btn-lg btn-block mt-3" id="completeOrderButton" disabled>
+                        @if (SelectedLanguage == "ar")
+                        {
+                            <span>إكمال الطلب</span> <!-- Arabic text -->
+                        }
+                        else
+                        {
+                            <span>Complete Order</span> <!-- English text -->
+                        }
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Side: Cart Summary -->
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="p-4 bg-light">
+                <h4 class="mb-3">
+                    @if (SelectedLanguage == "ar")
+                    {
+                        <span>ملخص السلة</span> <!-- Arabic text -->
+                    }
+                    else
+                    {
+                        <span>Cart Summary</span> <!-- English text -->
+                    }
+                </h4>
+
+                <!-- Loop through CartSummaryList -->
+                @foreach (var orderSummary in CartSummaryList)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <!-- Product Image -->
+                            <img src="~/File/ColorsImg/@orderSummary.Product.ImageUrls[0]" loading="lazy" alt="@orderSummary.Product.Name" class="img-fluid" style="width: 50px; height: 50px; object-fit: cover; margin-right: 10px;">
+                            <div class="m-3">
+                                <p class="mb-1">
+                                    @if (SelectedLanguage == "ar")
+                                    {
+                                        <span>الاسم: @orderSummary.Product.Name</span> <!-- Arabic text -->
+                                    }
+                                    else
+                                    {
+                                        <span>Name: @orderSummary.Product.Name</span> <!-- English text -->
+                                    }
+                                </p>
+                                @if (orderSummary.ColorId != 0)
+                                {
+                                    var color = Colors.FirstOrDefault(c => c.Id == orderSummary.ColorId);
+                                    if (color != null)
+                                    {
+                                        <small class="text-muted">
+                                            @if (SelectedLanguage == "ar")
+                                            {
+                                                <span>اللون: @color.NameEn</span> <!-- Arabic text -->
+                                            }
+                                            else
+                                            {
+                                                <span>Color: @color.NameEn</span> <!-- English text -->
+                                            }
+                                        </small>
+                                        <br />
+                                    }
+                                }
+                                <small class="text-muted">
+                                    @if (SelectedLanguage == "ar")
+                                    {
+                                        <span>الكمية: @orderSummary.Quantity</span> <!-- Arabic text -->
+                                    }
+                                    else
+                                    {
+                                        <span>Quantity: @orderSummary.Quantity</span> <!-- English text -->
+                                    }
+                                </small>
+                                <br />
+
+                                <small class="text-muted">
+                                    @if (SelectedLanguage == "ar")
+                                    {
+                                        <span>الغطاء: @orderSummary.LidName - </span>
+                                        @if (SelectedRegionPage == "Jordan")
+                                        {
+                                            <span>JOD @orderSummary.LidPrice</span>
+                                        }
+                                        else if (SelectedRegionPage == "United Arab Emirates")
+                                        {
+                                            <span>AED @orderSummary.LidPrice</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@orderSummary.LidPrice</span> <!-- Fallback if no region is selected -->
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span>Lid: @orderSummary.LidName - </span>
+                                        @if (SelectedRegionPage == "Jordan")
+                                        {
+                                            <span>JOD @orderSummary.LidPrice</span>
+                                        }
+                                        else if (SelectedRegionPage == "United Arab Emirates")
+                                        {
+                                            <span>AED @orderSummary.LidPrice</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@orderSummary.LidPrice</span> <!-- Fallback if no region is selected -->
+                                        }
+                                    }
+                                </small>
+                                <br />
+                            </div>
+                        </div>
+                        <!-- Delete Button -->
+                        <button class="btn btn-sm btn-danger"
+                                onclick="removeFromCart(@orderSummary.OrderNumber)">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+
+                    <!-- Subtotal, Shipping, and Discount for each item -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>المجموع الفرعي</span> <!-- Arabic text -->
+                            }
+                            else
+                            {
+                                <span>Subtotal</span> <!-- English text -->
+                            }
+                        </span>
+                        @if (SelectedRegionPage == "Jordan")
+                        {
+                            <span>JOD @orderSummary.ProductPrice</span>
+                        }
+                        @if (SelectedRegionPage == "United Arab Emirates")
+                        {
+                            <span>AED @orderSummary.ProductPrice</span>
+                        }
+                    </div>
+                }
+                <hr class="my-3">
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <span>
+                        @if (SelectedLanguage == "ar")
+                        {
+                            <span>رسوم التوصيل</span> <!-- Arabic text -->
+                        }
+                        else
+                        {
+                            <span>Delivery Fee</span> <!-- English text -->
+                        }
+                    </span>
+                    @if (SelectedRegionPage == "Jordan")
+                    {
+                        <span>JOD @Payments.PriceJOR</span>
+                    }
+                    @if (SelectedRegionPage == "United Arab Emirates")
+                    {
+                        <span>AED @Payments.PriceUAE</span>
+                    }
+                </div>
+                <!-- Total Calculation -->
+                <div class="d-flex justify-content-between align-items-center font-weight-bold">
+                    <span>
+                        @if (SelectedLanguage == "ar")
+                        {
+                            <span>الإجمالي</span> <!-- Arabic text -->
+                        }
+                        else
+                        {
+                            <span>Total</span> <!-- English text -->
+                        }
+                    </span>
+                    @if (SelectedRegionPage == "Jordan")
+                    {
+                        var TotalPriceJOD = @CartSummaryList.Sum(x => (x.ProductPrice * x.Quantity)) + @Payments.PriceJOR + TotalLidPricing;
+                        <span id="TotalFee">JOD @TotalPriceJOD</span>
+                    }
+                    @if (SelectedRegionPage == "United Arab Emirates")
+                    {
+                        var TotalPriceAED = @CartSummaryList.Sum(x => (x.ProductPrice * x.Quantity)) + @Payments.PriceUAE + TotalLidPricing;
+
+                        var TotalPriceAEDwithTax = (@TotalPriceAED * 1.05M); 
+                        <span id="TotalFee">AED @TotalPriceAEDwithTax</span>
+                    }
+                </div>
+               
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SweetAlert Script -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if (ViewBag.ShowSweetAlert != null)
+{
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                title: "@(SelectedLanguage == "ar" ? "نجاح!" : "Success!")",
+                text: "@ViewBag.ShowSweetAlert",
+                icon: "success",
+                confirmButtonText: "@(SelectedLanguage == "ar" ? "موافق" : "OK")"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Redirect to the desired action
+                    window.location.href = '@Url.Action("Store", "Home")'; // Change "Store" and "Home" to your desired action and controller
+                }
+            });
+        });
+    </script>
+}
+<script>
+    // Enable/disable the "Complete Order" button based on checkbox state
+    document.getElementById('agreeToPolicy').addEventListener('change', function() {
+        document.getElementById('completeOrderButton').disabled = !this.checked;
+    });
+</script>

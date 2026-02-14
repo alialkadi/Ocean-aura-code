@@ -1,0 +1,1124 @@
+﻿@namespace OceanaAura.Web.Models.BuyVM
+@model OceanaAura.Web.Models.BuyVM.OrderDetails
+
+@{
+    var sizes = (List<OceanaAura.Web.Models.Size.SizeVM>)ViewBag.Sizes;
+    var SelectedRegionPage = ViewBag.SelectedRegionPage;
+    var Lids = (List<OceanaAura.Web.Models.BuyVM.LidsVM>)ViewBag.Lids;
+    var CartSummaryList = ViewBag.CartSummaryList as List<OceanaAura.Web.Models.BuyVM.OrderSummary>;
+    var SelectedLanguage = ViewBag.SelectedLanguage;
+    var colors = (List<OceanaAura.Web.Models.Colors.ColorVM>)ViewBag.Colors;
+    ViewBag.IsComingSoon = false;
+    int regionId = 0;
+    if (SelectedRegionPage == "Jordan") regionId = 100;
+    else if (SelectedRegionPage == "United Arab Emirates") regionId = 101;
+    List<int> allowedLidIds = new();
+
+    if (SelectedRegionPage == "Jordan")
+    {
+        allowedLidIds = new List<int> { 2, 3, 4, 5, 6, 7 }; // ✅ IDs allowed for Jordan
+    }
+    else if (SelectedRegionPage == "United Arab Emirates")
+    {
+        allowedLidIds = new List<int> { 3, 4 }; // ✅ IDs allowed for UAE
+    }
+    var filteredLids = Lids.Where(l => allowedLidIds.Contains(l.Id)).ToList();
+}
+
+<!-- Add Evil Empire Font CDN -->
+<link href="https://fonts.cdnfonts.com/css/evil-empire" rel="stylesheet">
+<link rel="stylesheet" type="text/css" href="~/css/arabicLang.css">
+
+<style>
+    /* ===========================
+           YOUR ORIGINAL CSS (kept)
+           =========================== */
+    /* Custom CSS for the spinner */
+    .spinner-border {
+        width: 5rem;
+        height: 5rem;
+        border: 1em solid black;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: spinner-border 0.75s linear infinite;
+    }
+
+    @@keyframes spinner-border {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .container-fluid {
+        padding: 0 15px;
+    }
+
+    .design-card-container {
+        position: relative;
+        width: 100%;
+        height: 500px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .design-image-wrapper {
+        position: relative;
+        width: 35%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .design-image {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .design-text-overlay {
+        position: absolute;
+        bottom: 35px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        color: silver;
+        font-size: 22px;
+        pointer-events: none;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        white-space: pre-line;
+        margin: 0 auto;
+        line-height: 1.3;
+    }
+
+    .color-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        background-size: cover;
+        background-position: center;
+        margin: 5px;
+        border: 2px solid transparent;
+        transition: all 0.3s;
+        display: inline-block;
+        position: relative;
+    }
+
+        .color-circle.selected {
+            border-color: #000;
+            transform: scale(1.1);
+        }
+
+        .color-circle.sold-out {
+            opacity: 0.5;
+            position: relative;
+            cursor: not-allowed;
+        }
+
+            .color-circle.sold-out::after {
+                content: "X";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                color: red;
+                font-weight: bold;
+                font-size: 20px;
+            }
+
+    .front-image-box {
+        border: 2px solid #000;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        cursor: pointer;
+        height: 150px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+    }
+
+        .front-image-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+    .form-select, .form-control {
+        border-radius: 8px;
+        padding: 10px 15px;
+        border: 1px solid #ced4da;
+    }
+
+    .btn {
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+        .btn-primary:hover {
+            background-color: #0069d9;
+            border-color: #0062cc;
+        }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+    }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+        }
+
+    .lids-container {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+        gap: 10px;
+    }
+
+    .lid-card {
+        flex: 1 0 calc(25% - 10px);
+        min-width: 100px;
+        max-width: 150px;
+        aspect-ratio: 3/4;
+        cursor: pointer;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        padding: 8px;
+        transition: all .3s;
+        display: flex;
+        flex-direction: column;
+        background-color: white;
+        position: relative;
+    }
+
+        .lid-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .lid-card.selected {
+            border: 2px solid #000;
+            background-color: #f8f9fa;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .lid-card img {
+            width: 100%;
+            height: auto;
+            flex-grow: 1;
+            object-fit: contain;
+            margin-bottom: 5px;
+        }
+
+        .lid-card .lid-name {
+            font-size: 0.8rem;
+            text-align: center;
+            margin-bottom: 3px;
+            word-break: break-word;
+            font-weight: 500;
+        }
+
+        .lid-card .lid-price {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #666;
+        }
+
+    .card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    @@media (max-width: 992px) {
+        .lid-card
+
+    {
+        flex: 1 0 calc(33.333% - 10px);
+    }
+
+    .design-image-wrapper {
+        width: 100%;
+        height: 100%;
+    }
+
+    .design-text-overlay {
+        font-size: 20px;
+    }
+
+    }
+    @@media (max-width: 768px) {
+        .design-card-container
+
+    {
+        height: 400px;
+    }
+
+    .lid-card {
+        flex: 1 0 calc(50% - 10px);
+    }
+
+    .front-image-box {
+        display: none;
+    }
+
+    .show-front-image-btn {
+        display: block;
+        margin-bottom: 20px;
+    }
+
+    .col-md-9 {
+        order: -1;
+        margin-bottom: 20px;
+    }
+
+    }
+    @@media (max-width: 576px) {
+        .design-card-container
+
+    {
+        height: 250px;
+    }
+
+        .sticky-preview{
+            position: sticky;
+            top: 16px;
+            align-self: flex-start;
+            z-index: 1;
+        }
+    .design-text-overlay {
+        font-size: 16px;
+    }
+
+    .lid-card {
+        flex: 1 0 calc(50% - 10px);
+        min-width: 80px;
+    }
+
+    }
+    @@media (min-width: 769px) {
+        .show-front-image-btn
+
+    {
+        display: none;
+    }
+
+    }
+
+    /* Unavailable / sold-out visuals (kept) */
+    .unavailable {
+        opacity: 0.45 !important;
+        filter: grayscale(60%);
+        position: relative;
+        pointer-events: none;
+    }
+
+        .unavailable::after {
+            content: "X";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+            color: #c62828;
+            font-weight: 800;
+            font-size: 22px;
+            text-shadow: 0 0 6px rgba(0,0,0,0.6);
+        }
+
+    .sold-out {
+        opacity: 0.6 !important;
+        pointer-events: none;
+        position: relative;
+    }
+
+        .sold-out::after {
+            content: "X";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+            color: red;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+    /* Arabic */
+    .arabic-text {
+        font-family: 'DecoType-Thuluth-II', sans-serif;
+        direction: rtl;
+    }
+
+    @@media (min-width: 768px) {
+        .sticky-preview
+
+    {
+        position: sticky;
+        top: 80px;
+        align-self: flex-start;
+        z-index: 1;
+    }
+
+    .sticky-preview .card {
+        max-height: calc(100vh - 100px);
+        overflow: hidden;
+    }
+
+    .sticky-preview .design-card-container {
+        height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    }
+
+    .design-image {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .availability {
+        display: none;
+    }
+
+    /* Coming soon styling preserved (omitted for brevity) */
+
+    /* ====== ADDED: Step lock (B3) overlay ====== */
+    .step-locked {
+        position: relative;
+        pointer-events: none;
+        opacity: 0.35;
+        filter: blur(2px);
+    }
+
+    .step-locked-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.45);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #fff;
+        z-index: 25;
+        font-weight: 700;
+        padding: 1rem;
+        text-align: center;
+    }
+</style>
+
+@if (ViewBag.IsComingSoon == true)
+{
+    <div class="comingsoon-wrapper">
+        <div class="comingsoon-fireworks">
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="comingsoon-card">
+            <img src="~/File/HomeImg/logo.png" alt="OceanaAura" class="comingsoon-logo" />
+            <h1 class="comingsoon-title">Coming Soon</h1>
+            <p class="comingsoon-sub">Stay Tuned</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container-fluid mt-4 ">
+        <div class="row w-100 h-100 p-3">
+            <!-- Left Sidebar -->
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+
+                        <!-- STEP 1: SIZE -->
+                        <div id="size-step" class="mb-4">
+                            <h4 class="h6">@(SelectedLanguage == "ar" ? "اختر حجم " : "Select Bottle Size")</h4>
+                            <select id="size-select" class="form-select">
+                                @foreach (var size in sizes)
+                                {
+                                    <option value="@size.Id">@(SelectedLanguage == "ar" ? size.NameAr : size.NameEn)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- STEP 2: COLOR (locked initially) -->
+                        <div id="color-step" class="mb-4">
+                            <h4 class="h6">@(SelectedLanguage == "ar" ? "اختر لون " : "Select Bottle Color")</h4>
+                            <div class="d-flex flex-wrap gap-3" id="colors-wrapper">
+                                @foreach (var color in colors)
+                                {
+                                    <label class="color-circle" title="@color.NameEn.ToUpper()" style="background-image: url('/File/ColorsImg/@color.ImageURL');">
+                                        <input type="radio" name="ColorId" value="@color.Id" class="d-none" />
+                                    </label>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- STEP 3: LID (locked initially) -->
+                        <div id="lid-step" class="mb-4">
+                            <h4 class="h6">@(SelectedLanguage == "ar" ? "اختر الغطاء" : "Select Your Lid")</h4>
+                            <div class="lids-container" id="lids-wrapper">
+                                @foreach (var lid in filteredLids)
+                                {
+                                    <label class="lid-card" data-lid-id="@lid.Id">
+                                        <img src="~/File/ColorsImg/@lid.ProductImages" alt="@lid.Name" loading="lazy" />
+                                        <div class="lid-name">@lid.Name</div>
+                                        <div class="lid-price">
+                                            @if (lid.IsMagneticLid)
+                                            {
+                                                if (SelectedRegionPage == "Jordan")
+                                                {
+                                                    <span>@lid.PriceJOR JOD</span>
+                                                }
+                                                else if (SelectedRegionPage == "United Arab Emirates")
+                                                {
+                                                    <span>@lid.PriceUAE AED</span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span>Free</span>
+                                            }
+                                        </div>
+                                        <input type="radio" name="LidId" value="@lid.Id" style="display:none;" />
+                                    </label>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- show front image on mobile -->
+                        <div class="mb-4 show-front-image-btn d-block d-md-none">
+                            <button id="show-front-image" class="btn btn-secondary w-100">@(SelectedLanguage == "ar" ? "عرض الصورة الأمامية" : "Show Front Image")</button>
+                        </div>
+
+                        <!-- front image box -->
+                        <div class="mb-4 front-image-box">
+                            <img id="front-image" src="" alt="Front Image" loading="lazy" style="display:none;">
+                        </div>
+
+                        <!-- STEP 4: CUSTOMIZE (locked until lid chosen) -->
+                        <div id="custom-step" class="mb-4">
+                            <h4 class="h6">@(SelectedLanguage == "ar" ? "إعداد التخصيص" : "Customize")</h4>
+
+                            <div class="mb-4">
+                                <h4 class="h6">@(SelectedLanguage == "ar" ? "اختر الخط" : "Select Your Font")</h4>
+                                <select id="font-select" class="form-select">
+                                    <option value="">@(SelectedLanguage == "ar" ? "اختر الخط" : "Select Your Font")</option>
+                                    <option value="Evil Empire">Evil Empire (English)</option>
+                                    <option value="DecoType-Thuluth-II">DecoType-Thuluth-II (عربي)</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <h4 class="h6">@(SelectedLanguage == "ar" ? "إضافة نص" : "Add Text")</h4>
+                                <input type="text"
+                                       id="text-input"
+                                       class="form-control mb-4"
+                                       placeholder="@(SelectedLanguage == "ar" ? "اختر الخط أولاً" : "Select font first")"
+                                       maxlength="20"
+                                       disabled>
+                                <small id="language-hint" class="text-danger d-none mt-1"></small>
+
+                            </div>
+
+                            <div class="mb-4">
+                                <button id="make-order" class="btn btn-primary w-100" disabled>@(SelectedLanguage == "ar" ? "تقديم الطلب" : "Place Order")</button>
+                            </div>
+                        </div>
+
+                        <!-- small spinner -->
+                        <div id="spinner" style="display:none; text-align:center;">
+                            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Design Card Area -->
+            <div class="col-md-9 sticky-preview">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="design-card-container">
+                            <div class="design-image-wrapper">
+                                <img id="design-image" class="design-image" src="" alt="Design Image" loading="lazy" />
+                                <div id="design-text" class="design-text-overlay"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+
+<!-- Spinner overlay -->
+<div id="global-spinner" style="display:none; position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:9999; background: rgba(255,255,255,0.5);">
+    <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(function () {
+        // ---------- Config ----------
+        const REGION_ID = @regionId;
+        const LANG = '@SelectedLanguage';
+        const IMG_BASE = '/File/ColorsImg/';
+        const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+            // =====================
+    // Language Validation
+    // =====================
+    const ARABIC_REGEX = /^[\u0600-\u06FF\s]+$/;
+    const ENGLISH_REGEX = /^[A-Za-z\s]+$/;
+
+    function isArabicText(text) {
+        return ARABIC_REGEX.test(text);
+    }
+
+    function isEnglishText(text) {
+        return ENGLISH_REGEX.test(text);
+    }
+
+    function showLanguageHint(msg) {
+        $('#language-hint').text(msg).removeClass('d-none');
+    }
+
+    function hideLanguageHint() {
+        $('#language-hint').addClass('d-none').text('');
+    }
+
+        // ---------- State ----------
+        let availabilityMatrix = [];
+        let lookup = null; // { colorsBySize, lidsBySizeColor, stock, img }
+        let currentFont = '';
+        let currentText = '';
+        let isArabic = false;
+
+        // ---------- Helpers ----------
+        function t(ar, en) { return LANG === 'ar' ? ar : en; }
+            function resetTextInput() {
+        currentText = '';
+        $('#text-input').val('');
+        $('#design-text').text('').hide();
+        setPlaceOrder(false);
+    }
+
+        function showOutOfStockPopup() {
+            Swal.fire({
+                icon: 'warning',
+                title: t('غير متوفر', 'Out of stock'),
+                text: t('التركيبة التي اخترتها غير متاحة حالياً.', 'The selected combination is currently unavailable.'),
+                confirmButtonText: t('حسناً', 'OK')
+            });
+        }
+
+        function setImage($img, rel) {
+            if (!rel) {
+                $img.hide();
+                return;
+            }
+            const url = IMG_BASE + rel;
+            $img.off('error').on('error', function () { $(this).hide(); }).attr('src', url).show();
+        }
+
+        function loadDefaultImage() {
+            const defaults = [
+                '/File/HomeImg/Artboard350.svg',
+                '/File/HomeImg/OriginalLid650.svg',
+                '/File/HomeImg/OriginalLid750.svg',
+                '/File/HomeImg/OriginalLid1L.svg',
+                '/File/HomeImg/OriginalLid12.svg'
+            ];
+            const idx = $('#size-select')[0]?.selectedIndex ?? 0;
+            $('#design-image').attr('src', defaults[idx] || defaults[0]);
+            setImage($('#front-image'), null);
+        }
+            function debounce(func, delay) {
+        let timer;
+        return function () {
+            clearTimeout(timer);
+            timer = setTimeout(() => func.apply(this, arguments), delay);
+        };
+    }
+
+                function updateDesignText() {
+        const $el = $('#design-text');
+        let text = (currentText || '').trim();
+
+        if (!text) {
+            $el.hide();
+            return;
+        }
+
+        let line1 = '';
+        let line2 = '';
+
+        const spaceIndex = text.indexOf(' ');
+            if (currentFont === 'Evil Empire') {
+        text = text.toUpperCase();
+    }
+
+        if (spaceIndex !== -1) {
+            // 🔹 MANUAL WRAP (space-based)
+            line1 = text.substring(0, spaceIndex).slice(0, 13);
+            line2 = text.substring(spaceIndex + 1).slice(0, 9);
+        } else {
+            // 🔹 AUTO WRAP (no space)
+            line1 = text.slice(0, 13);
+
+            if (text.length > 13) {
+                line2 = text.slice(13, 22); // 13 + 9
+            }
+        }
+
+        // Build final text
+        let finalText = line1;
+        if (line2) {
+            finalText += '\n' + line2;
+        }
+
+        // Font sizing
+        if (line2) {
+            $el.css({
+                fontSize: '16px',
+                lineHeight: '1.1'
+            });
+        } else {
+            $el.css({
+                fontSize: '22px',
+                lineHeight: '1.3'
+            });
+        }
+
+        // Apply styles
+        $el
+            .text(finalText)
+            .css('font-family', currentFont)
+            .toggleClass('arabic-text', isArabic)
+            .show();
+    }
+
+
+
+        function setPlaceOrderEnabled(enabled) {
+            $('#make-order').prop('disabled', !enabled);
+        }
+
+        function showGlobalSpinner(show) {
+            if (show) $('#global-spinner').show(); else $('#global-spinner').hide();
+        }
+
+        // ---------- Build lookup ----------
+        function buildLookup(matrix) {
+            const colorsBySize = {};
+            const lidsBySizeColor = {};
+            const stock = {};
+            const img = {};
+            (matrix || []).forEach(item => {
+                (colorsBySize[item.sizeId] ||= new Set()).add(item.colorId);
+                const sc = `${item.sizeId}|${item.colorId}`;
+                (lidsBySizeColor[sc] ||= new Set()).add(item.lidId);
+                const triple = `${item.sizeId}|${item.colorId}|${item.lidId}`;
+                stock[triple] = item.stockQty || 0;
+                img[triple] = { f: item.imgUrlFront || null, b: item.imgUrlBack || null };
+            });
+            return { colorsBySize, lidsBySizeColor, stock, img };
+        }
+
+        function isColorTrulyAvailable(sizeId, colorId) {
+            const lids = lookup.lidsBySizeColor[`${sizeId}|${colorId}`];
+            if (!lids || lids.size === 0) return false;
+            for (const lid of Array.from(lids)) {
+                const key = `${sizeId}|${colorId}|${lid}`;
+                if ((lookup.stock[key] || 0) > 0) return true;
+            }
+            return false;
+        }
+
+        function existsTriple(sizeId, colorId, lidId) {
+            return lookup.stock.hasOwnProperty(`${sizeId}|${colorId}|${lidId}`);
+        }
+
+        function isLidAvailable(sizeId, colorId, lidId) {
+            return (lookup.stock[`${sizeId}|${colorId}|${lidId}`] || 0) > 0;
+        }
+
+        // ---------- Step locking (B3) ----------
+        function lockStep($el, msg) {
+            if (!$el.hasClass('step-locked')) {
+                $el.addClass('step-locked');
+                $el.append(`<div class="step-locked-overlay">${msg}</div>`);
+            }
+        }
+        function unlockStep($el) {
+            $el.removeClass('step-locked');
+            $el.find('.step-locked-overlay').remove();
+        }
+
+        // initial locks
+        lockStep($('#color-step'), t('اختر الحجم أولاً', 'Choose size first'));
+        lockStep($('#lid-step'), t('اختر اللون أولاً', 'Choose color first'));
+        lockStep($('#custom-step'), t('اختر الغطاء أولاً', 'Choose lid first'));
+
+        // ---------- Apply availability visuals ----------
+        function applyColorsForSize(sizeId) {
+            $('.color-circle').each(function () {
+                const input = $(this).find('input[name="ColorId"]');
+                const cid = parseInt(input.val());
+                if (!lookup) { $(this).addClass('unavailable'); input.prop('disabled', true); return; }
+                if (isColorTrulyAvailable(sizeId, cid)) {
+                    $(this).removeClass('unavailable sold-out').show();
+                    input.prop('disabled', false);
+                } else {
+                    $(this).addClass('unavailable').removeClass('sold-out');
+                    input.prop('disabled', true);
+                }
+            });
+        }
+
+        function applyLidsForSizeColor(sizeId, colorId) {
+            $('.lid-card').each(function () {
+                const input = $(this).find('input[name="LidId"]');
+                const lid = parseInt(input.val());
+                if (!lookup) { $(this).addClass('unavailable'); input.prop('disabled', true); return; }
+                const key = `${sizeId}|${colorId}|${lid}`;
+                if (!lookup.stock.hasOwnProperty(key)) {
+                    $(this).addClass('unavailable').removeClass('sold-out selected');
+                    input.prop('disabled', true);
+                    return;
+                }
+                const s = lookup.stock[key] || 0;
+                if (s <= 0) {
+                    $(this).addClass('sold-out').removeClass('unavailable selected');
+                    input.prop('disabled', true);
+                } else {
+                    $(this).removeClass('sold-out unavailable');
+                    input.prop('disabled', false);
+                }
+            });
+        }
+
+        // ---------- Auto-select (silent) ----------
+        function autoSelectColor(sizeId) {
+            const set = lookup.colorsBySize[sizeId] ? Array.from(lookup.colorsBySize[sizeId]) : [];
+            for (const c of set) if (isColorTrulyAvailable(sizeId, c)) return c;
+            return null;
+        }
+        function autoSelectLid(sizeId, colorId) {
+            const set = lookup.lidsBySizeColor[`${sizeId}|${colorId}`] ? Array.from(lookup.lidsBySizeColor[`${sizeId}|${colorId}`]) : [];
+            for (const l of set) if (isLidAvailable(sizeId, colorId, l)) return l;
+            return null;
+        }
+
+        // ---------- Final server check & UI updates ----------
+        function checkFinalAvailabilityAndUpdateUI() {
+            const sizeId = $('#size-select').val();
+            const colorId = $('input[name="ColorId"]:checked').val();
+            const lidId = $('input[name="LidId"]:checked').val();
+            const font = $('#font-select').val();
+            const text = ($('#text-input').val() || '').toString().trim();
+            currentFont = font;
+            currentText = text;
+
+            // minimal preview if no full triple selected
+            if (!sizeId) { loadDefaultImage(); setPlaceOrder(false); return; }
+            const hasColor = !!colorId;
+            const hasLid = !!lidId;
+            if (!hasColor || !hasLid) {
+                const preview = availabilityMatrix.find(it => it.sizeId == sizeId && it.imgUrlBack);
+                setImage($('#design-image'), preview ? preview.imgUrlBack : null);
+                setImage($('#front-image'), preview ? preview.imgUrlFront : null);
+                updateDesignText();
+                setPlaceOrder(false);
+                return;
+            }
+
+            // All three selected -> server check
+            showGlobalSpinner(true);
+            $.get('/Home/GetBottleWithStock', { sizeId, colorId, lidId })
+                .done(function (data) {
+                    setImage($('#design-image'), data?.imgUrlBack || null);
+                    setImage($('#front-image'), data?.imgUrlFront || null);
+                    updateDesignText();
+
+                    const found = !!data?.found;
+                    const stock = data?.stockQty || 0;
+                    const fontSelected = !!font && font !== '';
+                        let textValid = !!text && text.length >= 2 && text.length <= 20;
+
+    // Enforce language correctness
+    if (currentFont === 'DecoType-Thuluth-II' && !isArabicText(text)) {
+        textValid = false;
+    }
+
+    if (currentFont === 'Evil Empire' && !isEnglishText(text)) {
+        textValid = false;
+    }
+
+
+                    if (!found || stock <= 0) {
+                        setPlaceOrder(false);
+                        // show popup only when final selection resolves to 0 stock
+                        showOutOfStockPopup();
+                    } else if (!fontSelected || !textValid) {
+                        setPlaceOrder(false);
+                    } else {
+                        setPlaceOrder(true);
+                    }
+                })
+                .fail(function () {
+                    setPlaceOrder(false);
+                    showOutOfStockPopup();
+                })
+                .always(function () { showGlobalSpinner(false); });
+        }
+
+        function setPlaceOrder(enabled) {
+            $('#make-order').prop('disabled', !enabled);
+        }
+
+        // ---------- Load availability matrix ----------
+        function loadAvailabilityMatrix() {
+            showGlobalSpinner(true);
+            $.get('/Home/GetAvailabilityMatrix', { regionId: REGION_ID })
+                .done(function (data) {
+                    availabilityMatrix = data || [];
+                    lookup = buildLookup(availabilityMatrix);
+
+                    // Ensure size selection is a valid one; if not pick first size that has any available color+lid
+                    const currentSize = parseInt($('#size-select').val()) || null;
+                    const validSizes = Object.keys(lookup.colorsBySize || {}).map(s => parseInt(s));
+                    if (!currentSize || !validSizes.includes(currentSize)) {
+                        let pick = null;
+                        for (const s of validSizes) {
+                            const colors = lookup.colorsBySize[s] ? Array.from(lookup.colorsBySize[s]) : [];
+                            for (const c of colors) {
+                                if (isColorTrulyAvailable(s, c)) { pick = s; break; }
+                            }
+                            if (pick) break;
+                        }
+                        if (pick) $('#size-select').val(pick);
+                    }
+
+                    // trigger size change to cascade
+                    $('#size-select').trigger('change');
+                })
+                .fail(function () {
+                    Swal.fire({ icon: 'error', title: t('خطأ', 'Error'), text: t('تعذر تحميل حالة التوفر. حاول لاحقاً.', 'Unable to load availability. Try again later.'), confirmButtonText: t('حسناً','OK') });
+                })
+                .always(function () { showGlobalSpinner(false); });
+        }
+
+        // ---------- Events (staged) ----------
+        // Size change
+        $('#size-select').on('change', function () {
+            const sizeId = parseInt($(this).val());
+            if (!lookup) { loadDefaultImage(); setPlaceOrder(false); return; }
+
+            // unlock color, lock lid & custom
+            unlockStep($('#color-step'));
+            lockStep($('#lid-step'), t('اختر اللون أولاً', 'Choose color first'));
+            lockStep($('#custom-step'), t('اختر الغطاء أولاً', 'Choose lid first'));
+
+            // clear selections
+            $('.color-circle').removeClass('selected');
+            $('.lid-card').removeClass('selected');
+
+            applyColorsForSize(sizeId);
+
+            const autoColor = autoSelectColor(sizeId);
+            if (!autoColor) { loadDefaultImage(); setPlaceOrder(false); return; }
+
+            // silent auto-select color
+            const $cInput = $(`input[name="ColorId"][value="${autoColor}"]`);
+            $cInput.prop('checked', true).closest('.color-circle').addClass('selected');
+            $cInput.trigger('change');
+        });
+
+        // Color selected (or auto)
+        $(document).on('change', 'input[name="ColorId"]', function () {
+            const sizeId = parseInt($('#size-select').val());
+            const colorId = parseInt($(this).val());
+
+            $('.color-circle').removeClass('selected');
+            $(this).closest('.color-circle').addClass('selected');
+
+            unlockStep($('#lid-step'));
+            lockStep($('#custom-step'), t('اختر الغطاء أولاً', 'Choose lid first'));
+
+            applyLidsForSizeColor(sizeId, colorId);
+
+            const lid = autoSelectLid(sizeId, colorId);
+            if (!lid) { setPlaceOrder(false); return; }
+
+            const $l = $(`input[name="LidId"][value="${lid}"]`);
+            $l.prop('checked', true).closest('.lid-card').addClass('selected');
+            $l.trigger('change');
+
+            // partial preview
+            checkFinalAvailabilityAndUpdateUI();
+        });
+
+        // Lid selected
+        $(document).on('change', 'input[name="LidId"]', function () {
+            $('.lid-card').removeClass('selected');
+            $(this).closest('.lid-card').addClass('selected');
+
+            // unlock custom
+            unlockStep($('#custom-step'));
+
+            // final check
+            checkFinalAvailabilityAndUpdateUI();
+        });
+            $('#text-input').on('input', function () {
+        if (!currentFont) {
+            $(this).val('');
+            return;
+        }
+    });
+
+        // Font & text
+               $('#font-select').on('change', function () {
+        currentFont = $(this).val();
+        isArabic = currentFont === 'DecoType-Thuluth-II';
+
+        resetTextInput();
+        hideLanguageHint();
+
+        if (!currentFont) {
+            $('#text-input')
+                .prop('disabled', true)
+                .attr('placeholder', t('اختر الخط أولاً', 'Select font first'));
+            return;
+        }
+
+        $('#text-input')
+            .prop('disabled', false)
+            .focus()
+            .attr(
+                'placeholder',
+                isArabic
+                    ? 'أدخل النص (من 2 إلى 20 أحرف)'
+                    : 'ENTER TEXT (2 TO 20 CHARACTERS)'
+            );
+    });
+
+
+
+                $('#text-input').on('input', debounce(function () {
+        if (!currentFont) {
+            resetTextInput();
+            return;
+        }
+
+        let text = $(this).val();
+
+        // ENGLISH FONT → force UPPERCASE
+        if (currentFont === 'Evil Empire') {
+            text = text.toUpperCase();
+            $(this).val(text);
+        }
+
+        // LANGUAGE VALIDATION
+        if (currentFont === 'DecoType-Thuluth-II' && !isArabicText(text)) {
+            showLanguageHint('❌ يرجى إدخال أحرف عربية فقط');
+            resetTextInput();
+            return;
+        }
+
+        if (currentFont === 'Evil Empire' && !isEnglishText(text)) {
+            showLanguageHint('❌ Please enter English letters only');
+            resetTextInput();
+            return;
+        }
+
+        // VALID TEXT
+        hideLanguageHint();
+        currentText = text;
+        updateDesignText();
+        checkFinalAvailabilityAndUpdateUI();
+    }, 300));
+
+
+
+        // Click handlers for sold-out/unavailable items: show minimal popup only if user clicks them
+        $(document).on('click', '.color-circle.unavailable, .color-circle.sold-out', function (e) {
+            e.preventDefault();
+            showOutOfStockPopup();
+        });
+        $(document).on('click', '.lid-card.unavailable, .lid-card.sold-out', function (e) {
+            e.preventDefault();
+            showOutOfStockPopup();
+        });
+
+        // Place order
+        $('#make-order').on('click', function () {
+            if ($(this).prop('disabled')) { showOutOfStockPopup(); return; }
+
+            const req = {
+                SizeId: $('#size-select').val(),
+                ColorId: $('input[name="ColorId"]:checked').val(),
+                LidId: $('input[name="LidId"]:checked').val(),
+                IsCustomize: true,
+                Text: ($('#text-input').val() || '').toString().trim(),
+                FontFamily: $('#font-select').val()
+            };
+
+            showGlobalSpinner(true);
+            $.post('/Home/OrderRequest', req)
+                .done(function (resp) {
+                    if (resp && resp.success) {
+                        window.location.href = '@Url.Action("order", "Home")?Details=OrderDetails';
+                    } else {
+                        Swal.fire({ icon: 'error', title: t('خطأ', 'Error'), text: (resp && resp.message) ? resp.message : t('فشل في تقديم الطلب!', 'Failed to submit the order!'), confirmButtonText: t('حسناً','OK') });
+                    }
+                })
+                .fail(function () {
+                    Swal.fire({ icon: 'error', title: t('خطأ', 'Error'), text: t('فشل في تقديم الطلب!', 'Failed to submit the order!'), confirmButtonText: t('حسناً','OK') });
+                })
+                .always(function () { showGlobalSpinner(false); });
+        });
+
+        // front image popup
+        $('.front-image-box, #show-front-image').on('click', function () {
+            const url = $('#front-image').attr('src');
+            if (url && url !== '') {
+                Swal.fire({ imageUrl: url, imageAlt: 'Front Image', showCloseButton: true, showConfirmButton: false, width: '70%' });
+            } else {
+                Swal.fire({ icon: 'info', title: t('معلومات', 'Info'), text: t('لا توجد صورة لعرضها.', 'No image to display.'), confirmButtonText: t('حسناً','OK') });
+            }
+        });
+
+        // ---------- Init ----------
+        loadDefaultImage();
+        setPlaceOrder(false);
+        loadAvailabilityMatrix();
+    });
+</script>

@@ -1,0 +1,1267 @@
+﻿@using OceanaAura.Web.Models.BuyVM
+@{
+    var CartSummaryList = ViewBag.CartSummaryList as List<OceanaAura.Web.Models.BuyVM.OrderSummary>;
+    var SelectedLanguage = ViewBag.SelectedLanguage; // Get the selected language
+    var SelectedRegion = ViewBag.SelectedRegionPage; // Get the selected region
+    var Products = ViewBag.Products as List<OceanaAura.Web.Models.Products.ProductVMHome>;
+    var product = Products?.FirstOrDefault();
+}
+
+<!DOCTYPE html>
+<html lang="@SelectedLanguage" dir="@(SelectedLanguage == "ar" ? "rtl" : "ltr")">
+<head>
+    <title>Oceana Aura</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="icon" href="~/File/Images/HeadLogo.png" type="image/png">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <meta name="author" content="TemplatesJungle">
+    <meta name="keywords" content="ecommerce,fashion,store">
+    <meta name="description" content="Bootstrap 5 Fashion Store HTML CSS Template">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+    <link href="~/css/HomeDesign/css/vendor.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
+    <link rel="stylesheet" type="text/css" href="~/css/HomeDesign/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&family=Marcellus&display=swap"
+          rel="stylesheet">
+    <!-- RTL-specific styles -->
+    <style>
+        /* Go Up Button Styles */
+        #go-up-btn {
+            display: none; /* Hidden by default */
+            position: fixed; /* Fixed position */
+            bottom: 20px; /* Place the button at the bottom */
+            right: 20px; /* Place the button at the right */
+            z-index: 1000; /* Ensure it's above other elements */
+            background-color: black; /* Blue background */
+            color: white; /* White text */
+            border: none; /* No border */
+            border-radius: 20%; /* Circular button */
+            width: 55px; /* Fixed width */
+            height: 55px; /* Fixed height */
+            font-size: 24px; /* Larger font size */
+            cursor: pointer; /* Pointer cursor on hover */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Add a shadow */
+            transition: background-color 0.3s ease; /* Smooth hover effect */
+        }
+
+            #go-up-btn:hover {
+                background-color: black; /* Darker blue on hover */
+            }
+
+        html[dir="rtl"] body {
+            text-align: right;
+            direction: rtl;
+        }
+
+        html[dir="rtl"] .navbar-nav {
+            margin-right: auto;
+            margin-left: 0;
+        }
+
+        html[dir="rtl"] .dropdown-menu {
+            text-align: right;
+        }
+
+        html[dir="rtl"] .breadcrumb-item + .breadcrumb-item::before {
+            float: right;
+            padding-left: 0.5rem;
+            padding-right: 0;
+        }
+
+        html[dir="rtl"] .form-control {
+            text-align: right;
+        }
+
+        html[dir="rtl"] .text-start {
+            text-align: right !important;
+        }
+
+        html[dir="rtl"] .text-end {
+            text-align: left !important;
+        }
+        /* Custom CSS to make hover text color black in dropdowns */
+        .dropdown-item:hover {
+            color: black !important; /* Force black text on hover */
+        }
+
+     <style>
+/* Scope everything to this component */
+.payment-methods{
+    display:flex;flex-wrap:wrap;gap:.75rem;
+    justify-content:center;align-items:center;
+    padding:.5rem 0;
+}
+
+.payment-methods .payment-icon{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:64px;height:36px; /* card size */
+    background:linear-gradient(180deg,#fff, #f6f7fb);
+    border:1px solid #e6e8ef;border-radius:.6rem;
+    box-shadow:0 1px 2px rgba(0,0,0,.06);
+    padding:.35rem;transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+.payment-methods .payment-icon:hover{
+    transform:translateY(-1px);
+    box-shadow:0 6px 14px rgba(0,0,0,.08);
+    border-color:#dadde6;
+}
+
+.payment-methods .pm-svg{width:100%;height:100%;display:block}
+
+/* Dark mode friendly */
+@@media (prefers-color-scheme: dark){
+    .payment-methods .payment-icon{
+        /* background:linear-gradient(180deg,#121418,#0f1115);
+        border-color:#22252c;
+        box-shadow:0 1px 2px rgba(0,0,0,.5); */
+    }
+}
+
+/* Small screens */
+@@media (max-width:576px){
+    .payment-methods .payment-icon{width:56px;height:32px}
+}
+
+/* Accessibility helper (Bootstrap-compatible) */
+.visually-hidden{
+    position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+/* ===========================
+   OceanaAura Black Friday Badge
+   =========================== */
+
+.oa-blackfriday-container {
+    position: relative;
+    top: 0;
+    width: 100%;
+    z-index: 9999;
+    background: #000;
+    color: #fff;
+    padding: 10px 0;
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.45);
+    animation: oa-bf-glow 2s infinite;
+}
+
+@@keyframes oa-bf-glow {
+    0% { box-shadow: 0 0 8px rgba(255,255,255,0.3); }
+    50% { box-shadow: 0 0 20px rgba(255,255,255,0.7); }
+    100% { box-shadow: 0 0 8px rgba(255,255,255,0.3); }
+}
+
+.oa-blackfriday-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+}
+
+.oa-bf-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.oa-bf-discount {
+    background: #fff;
+    color: #000;
+    padding: 4px 12px;
+    font-size: 18px;
+    font-weight: 600;
+    border-radius: 6px;
+}
+
+/* Mobile */
+@@media (max-width: 576px) {
+    .oa-bf-title { font-size: 16px; }
+    .oa-bf-discount { font-size: 14px; padding: 3px 10px; }
+}
+
+</style>
+
+
+</head>
+<body class="homepage">
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+        <!-- SVG symbols here -->
+        <defs>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="instagram" viewBox="0 0 15 15">
+                <path fill="none" stroke="currentColor"
+                      d="M11 3.5h1M4.5.5h6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4Zm3 10a3 3 0 1 1 0-6a3 3 0 0 1 0 6Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="facebook" viewBox="0 0 15 15">
+                <path fill="none" stroke="currentColor"
+                      d="M7.5 14.5a7 7 0 1 1 0-14a7 7 0 0 1 0 14Zm0 0v-8a2 2 0 0 1 2-2h.5m-5 4h5" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="twitter" viewBox="0 0 15 15">
+                <path fill="currentColor"
+                      d="m14.478 1.5l.5-.033a.5.5 0 0 0-.871-.301l.371.334Zm-.498 2.959a.5.5 0 1 0-1 0h1Zm-6.49.082h-.5h.5Zm0 .959h.5h-.5Zm-6.99 7V12a.5.5 0 0 0-.278.916L.5 12.5Zm.998-11l.469-.175a.5.5 0 0 0-.916-.048l.447.223Zm3.994 9l.354.353a.5.5 0 0 0-.195-.827l-.159.474Zm7.224-8.027l-.37.336l.18.199l.265-.04l-.075-.495Zm1.264-.94c.051.778.003 1.25-.123 1.606c-.122.345-.336.629-.723 1l.692.722c.438-.42.776-.832.974-1.388c.193-.546.232-1.178.177-2.006l-.998.066Zm0 3.654V4.46h-1v.728h1Zm-6.99-.646V5.5h1v-.959h-1Zm0 .959V6h1v-.5h-1ZM10.525 1a3.539 3.539 0 0 0-3.537 3.541h1A2.539 2.539 0 0 1 10.526 2V1Zm2.454 4.187C12.98 9.503 9.487 13 5.18 13v1c4.86 0 8.8-3.946 8.8-8.813h-1ZM1.03 1.675C1.574 3.127 3.614 6 7.49 6V5C4.174 5 2.421 2.54 1.966 1.325l-.937.35Zm.021-.398C.004 3.373-.157 5.407.604 7.139c.759 1.727 2.392 3.055 4.73 3.835l.317-.948c-2.155-.72-3.518-1.892-4.132-3.29c-.612-1.393-.523-3.11.427-5.013l-.895-.446Zm4.087 8.87C4.536 10.75 2.726 12 .5 12v1c2.566 0 4.617-1.416 5.346-2.147l-.708-.706Zm7.949-8.009A3.445 3.445 0 0 0 10.526 1v1c.721 0 1.37.311 1.82.809l.74-.671Zm-.296.83a3.513 3.513 0 0 0 2.06-1.134l-.744-.668a2.514 2.514 0 0 1-1.466.813l.15.989ZM.222 12.916C1.863 14.01 3.583 14 5.18 14v-1c-1.63 0-3.048-.011-4.402-.916l-.556.832Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="pinterest" viewBox="0 0 15 15">
+                <path fill="none" stroke="currentColor"
+                      d="m4.5 13.5l3-7m-3.236 3a2.989 2.989 0 0 1-.764-2V7A3.5 3.5 0 0 1 7 3.5h1A3.5 3.5 0 0 1 11.5 7v.5a3 3 0 0 1-3 3a2.081 2.081 0 0 1-1.974-1.423L6.5 9m1 5.5a7 7 0 1 1 0-14a7 7 0 0 1 0 14Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="youtube" viewBox="0 0 15 15">
+                <path fill="currentColor"
+                      d="m1.61 12.738l-.104.489l.105-.489Zm11.78 0l.104.489l-.105-.489Zm0-10.476l.104-.489l-.105.489Zm-11.78 0l.106.489l-.105-.489ZM6.5 5.5l.277-.416A.5.5 0 0 0 6 5.5h.5Zm0 4H6a.5.5 0 0 0 .777.416L6.5 9.5Zm3-2l.277.416a.5.5 0 0 0 0-.832L9.5 7.5ZM0 3.636v7.728h1V3.636H0Zm15 7.728V3.636h-1v7.728h1ZM1.506 13.227c3.951.847 8.037.847 11.988 0l-.21-.978a27.605 27.605 0 0 1-11.568 0l-.21.978ZM13.494 1.773a28.606 28.606 0 0 0-11.988 0l.21.978a27.607 27.607 0 0 1 11.568 0l.21-.978ZM15 3.636c0-.898-.628-1.675-1.506-1.863l-.21.978c.418.09.716.458.716.885h1Zm-1 7.728a.905.905 0 0 1-.716.885l.21.978A1.905 1.905 0 0 0 15 11.364h-1Zm-14 0c0 .898.628 1.675 1.506 1.863l.21-.978A.905.905 0 0 1 1 11.364H0Zm1-7.728c0-.427.298-.796.716-.885l-.21-.978A1.905 1.905 0 0 0 0 3.636h1ZM6 5.5v4h1v-4H6Zm.777 4.416l3-2l-.554-.832l-3 2l.554.832Zm3-2.832l-3-2l-.554.832l3 2l.554-.832Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="dribble" viewBox="0 0 15 15">
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                      d="M4.839 1.024c3.346 4.041 5.096 7.922 5.704 12.782M.533 6.82c5.985-.138 9.402-1.083 11.97-4.216M2.7 12.594c3.221-4.902 7.171-5.65 11.755-4.293M14.5 7.5a7 7 0 1 0-14 0a7 7 0 0 0 14 0Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="calendar" viewBox="0 0 24 24">
+                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                    <rect width="20" height="18" x="2" y="4" rx="4" />
+                    <path d="M8 2v4m8-4v4M2 10h20" />
+                </g>
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="shopping-bag" viewBox="0 0 24 24">
+                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                    <path d="M3.977 9.84A2 2 0 0 1 5.971 8h12.058a2 2 0 0 1 1.994 1.84l.803 10A2 2 0 0 1 18.833 22H5.167a2 2 0 0 1-1.993-2.16l.803-10Z" />
+                    <path d="M16 11V6a4 4 0 0 0-4-4v0a4 4 0 0 0-4 4v5" />
+                </g>
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="gift" viewBox="0 0 24 24">
+                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                    <rect width="18" height="14" x="3" y="8" rx="2" />
+                    <path d="M12 5a3 3 0 1 0-3 3m6 0a3 3 0 1 0-3-3m0 0v17m9-7H3" />
+                </g>
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="arrow-cycle" viewBox="0 0 24 24">
+                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                    <path d="M22 12c0 6-4.39 10-9.806 10C7.792 22 4.24 19.665 3 16m-1-4C2 6 6.39 2 11.806 2C16.209 2 19.76 4.335 21 8" />
+                    <path d="m7 17l-4-1l-1 4M17 7l4 1l1-4" />
+                </g>
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="link" viewBox="0 0 24 24">
+                <path fill="currentColor"
+                      d="M12 19a1 1 0 1 0-1-1a1 1 0 0 0 1 1Zm5 0a1 1 0 1 0-1-1a1 1 0 0 0 1 1Zm0-4a1 1 0 1 0-1-1a1 1 0 0 0 1 1Zm-5 0a1 1 0 1 0-1-1a1 1 0 0 0 1 1Zm7-12h-1V2a1 1 0 0 0-2 0v1H8V2a1 1 0 0 0-2 0v1H5a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3Zm1 17a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9h16Zm0-11H4V6a1 1 0 0 1 1-1h1v1a1 1 0 0 0 2 0V5h8v1a1 1 0 0 0 2 0V5h1a1 1 0 0 1 1 1ZM7 15a1 1 0 1 0-1-1a1 1 0 0 0 1 1Zm0 4a1 1 0 1 0-1-1a1 1 0 0 0 1 1Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="arrow-left" viewBox="0 0 24 24">
+                <path fill="currentColor"
+                      d="M17 11H9.41l3.3-3.29a1 1 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33a1 1 0 0 0 0 .76a1 1 0 0 0 .21.33l5 5a1 1 0 0 0 1.42 0a1 1 0 0 0 0-1.42L9.41 13H17a1 1 0 0 0 0-2Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="arrow-right" viewBox="0 0 24 24">
+                <path fill="currentColor"
+                      d="M17.92 11.62a1 1 0 0 0-.21-.33l-5-5a1 1 0 0 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1 1 0 0 0 0 1.42a1 1 0 0 0 1.42 0l5-5a1 1 0 0 0 .21-.33a1 1 0 0 0 0-.76Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="play" viewBox="0 0 24 24">
+                <g fill="none" fill-rule="evenodd">
+                    <path d="M24 0v24H0V0h24ZM12.593 23.258l-.011.002l-.071.035l-.02.004l-.014-.004l-.071-.035c-.01-.004-.019-.001-.024.005l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427c-.002-.01-.009-.017-.017-.018Zm.265-.113l-.013.002l-.185.093l-.01.01l-.003.011l.018.43l.005.012l.008.007l.201.093c.012.004.023 0 .029-.008l.004-.014l-.034-.614c-.003-.012-.01-.02-.02-.022Zm-.715.002a.023.023 0 0 0-.027.006l-.006.014l-.034.614c0 .012.007.02.017.024l.015-.002l.201-.093l.01-.008l.004-.011l.017-.43l-.003-.012l-.01-.01l-.184-.092Z" />
+                    <path fill="currentColor"
+                          d="M5.669 4.76a1.469 1.469 0 0 1 2.04-1.177c1.062.454 3.442 1.533 6.462 3.276c3.021 1.744 5.146 3.267 6.069 3.958c.788.591.79 1.763.001 2.356c-.914.687-3.013 2.19-6.07 3.956c-3.06 1.766-5.412 2.832-6.464 3.28c-.906.387-1.92-.2-2.038-1.177c-.138-1.142-.396-3.735-.396-7.237c0-3.5.257-6.092.396-7.235Z" />
+                </g>
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="category" viewBox="0 0 24 24">
+                <path fill="currentColor"
+                      d="M19 5.5h-6.28l-.32-1a3 3 0 0 0-2.84-2H5a3 3 0 0 0-3 3v13a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-10a3 3 0 0 0-3-3Zm1 13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1h4.56a1 1 0 0 1 .95.68l.54 1.64a1 1 0 0 0 .95.68h7a1 1 0 0 1 1 1Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="calendar" viewBox="0 0 24 24">
+                <path fill="currentColor"
+                      d="M19 4h-2V3a1 1 0 0 0-2 0v1H9V3a1 1 0 0 0-2 0v1H5a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3Zm1 15a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7h16Zm0-9H4V7a1 1 0 0 1 1-1h2v1a1 1 0 0 0 2 0V6h6v1a1 1 0 0 0 2 0V6h2a1 1 0 0 1 1 1Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="heart" viewBox="0 0 24 24">
+                <path fill="currentColor"
+                      d="M20.16 4.61A6.27 6.27 0 0 0 12 4a6.27 6.27 0 0 0-8.16 9.48l7.45 7.45a1 1 0 0 0 1.42 0l7.45-7.45a6.27 6.27 0 0 0 0-8.87Zm-1.41 7.46L12 18.81l-6.75-6.74a4.28 4.28 0 0 1 3-7.3a4.25 4.25 0 0 1 3 1.25a1 1 0 0 0 1.42 0a4.27 4.27 0 0 1 6 6.05Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="plus" viewBox="0 0 24 24">
+                <path fill="currentColor"
+                      d="M19 11h-6V5a1 1 0 0 0-2 0v6H5a1 1 0 0 0 0 2h6v6a1 1 0 0 0 2 0v-6h6a1 1 0 0 0 0-2Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="minus" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M19 11H5a1 1 0 0 0 0 2h14a1 1 0 0 0 0-2Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="cart" viewBox="0 0 24 24">
+                <path fill="currentColor"
+                      d="M8.5 19a1.5 1.5 0 1 0 1.5 1.5A1.5 1.5 0 0 0 8.5 19ZM19 16H7a1 1 0 0 1 0-2h8.491a3.013 3.013 0 0 0 2.885-2.176l1.585-5.55A1 1 0 0 0 19 5H6.74a3.007 3.007 0 0 0-2.82-2H3a1 1 0 0 0 0 2h.921a1.005 1.005 0 0 1 .962.725l.155.545v.005l1.641 5.742A3 3 0 0 0 7 18h12a1 1 0 0 0 0-2Zm-1.326-9l-1.22 4.274a1.005 1.005 0 0 1-.963.726H8.754l-.255-.892L7.326 7ZM16.5 19a1.5 1.5 0 1 0 1.5 1.5a1.5 1.5 0 0 0-1.5-1.5Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="check" viewBox="0 0 24 24">
+                <path fill="currentColor"
+                      d="M18.71 7.21a1 1 0 0 0-1.42 0l-7.45 7.46l-3.13-3.14A1 1 0 1 0 5.29 13l3.84 3.84a1 1 0 0 0 1.42 0l8.16-8.16a1 1 0 0 0 0-1.47Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="trash" viewBox="0 0 24 24">
+                <path fill="currentColor"
+                      d="M10 18a1 1 0 0 0 1-1v-6a1 1 0 0 0-2 0v6a1 1 0 0 0 1 1ZM20 6h-4V5a3 3 0 0 0-3-3h-2a3 3 0 0 0-3 3v1H4a1 1 0 0 0 0 2h1v11a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V8h1a1 1 0 0 0 0-2ZM10 5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1h-4Zm7 14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V8h10Zm-3-1a1 1 0 0 0 1-1v-6a1 1 0 0 0-2 0v6a1 1 0 0 0 1 1Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="star-outline" viewBox="0 0 15 15">
+                <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                      d="M7.5 9.804L5.337 11l.413-2.533L4 6.674l2.418-.37L7.5 4l1.082 2.304l2.418.37l-1.75 1.793L9.663 11L7.5 9.804Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="star-solid" viewBox="0 0 15 15">
+                <path fill="currentColor"
+                      d="M7.953 3.788a.5.5 0 0 0-.906 0L6.08 5.85l-2.154.33a.5.5 0 0 0-.283.843l1.574 1.613l-.373 2.284a.5.5 0 0 0 .736.518l1.92-1.063l1.921 1.063a.5.5 0 0 0 .736-.519l-.373-2.283l1.574-1.613a.5.5 0 0 0-.283-.844L8.921 5.85l-.968-2.062Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="search" viewBox="0 0 24 24">
+                <path fill="currentColor"
+                      d="M21.71 20.29L18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a1 1 0 0 0 1.42 0a1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 7-7a7 7 0 0 1-7 7Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="user" viewBox="0 0 24 24">
+                <path fill="currentColor"
+                      d="M15.71 12.71a6 6 0 1 0-7.42 0a10 10 0 0 0-6.22 8.18a1 1 0 0 0 2 .22a8 8 0 0 1 15.9 0a1 1 0 0 0 1 .89h.11a1 1 0 0 0 .88-1.1a10 10 0 0 0-6.25-8.19ZM12 12a4 4 0 1 1 4-4a4 4 0 0 1-4 4Z" />
+            </symbol>
+            <symbol xmlns="http://www.w3.org/2000/svg" id="close" viewBox="0 0 15 15">
+                <path fill="currentColor"
+                      d="M7.953 3.788a.5.5 0 0 0-.906 0L6.08 5.85l-2.154.33a.5.5 0 0 0-.283.843l1.574 1.613l-.373 2.284a.5.5 0 0 0 .736.518l1.92-1.063l1.921 1.063a.5.5 0 0 0 .736-.519l-.373-2.283l1.574-1.613a.5.5 0 0 0-.283-.844L8.921 5.85l-.968-2.062Z" />
+            </symbol>
+        </defs>
+    </svg>
+    <!-- BLACK FRIDAY BADGE -->
+
+
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark text-uppercase fs-6 p-3 pt-1 pb-1 border-bottom align-items-center">
+        <div class="container-fluid">
+            <div class="row justify-content-between align-items-center w-100">
+                <!-- Logo Section -->
+                <div class="col-auto d-flex justify-content-center align-items-center p-0">
+                    <a class="navbar-brand text-white d-flex align-items-center m-0" asp-action="Index" asp-controller="Home">
+                        <!-- Logo Image -->
+                        <img src="~/File/HomeImg/logo.png" style="height: 100px;">
+                        <!-- Logo Text -->
+                    </a>
+                </div>
+
+                <!-- Navbar Toggler for Mobile -->
+                <div class="col-auto d-flex align-items-center">
+                    <!-- Navbar Toggler, Language Dropdown, and Cart Button for Mobile -->
+                    <div class="col-auto d-flex align-items-center gap-2">
+
+                        <!-- Language Dropdown -->
+                        <li class="nav-item dropdown me-2 mb-2 mb-lg-0 d-lg-none list-unstyled p-0 m-0" style="font-size:12px">
+                            <a class="nav-link dropdown-toggle text-white" id="dropdownLanguage" style="cursor: pointer" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                @if (SelectedLanguage == "en")
+                                {
+                                    <span style="font-size:12px">English</span>
+                                }
+                                else if (SelectedLanguage == "ar")
+                                {
+                                    <span style="font-size:12px">العربية</span>
+                                }
+                            </a>
+                            <ul class="dropdown-menu list-unstyled bg-dark list-unstyled p-0 m-0" aria-labelledby="dropdownLanguage">
+                                <li style="cursor: pointer" style="font-size:12px">
+                                    <a class="dropdown-item d-flex align-items-center text-white" onclick="setSelectedLanguage('en')">
+                                        <span>English</span>
+                                    </a>
+                                </li>
+                                <li style="cursor: pointer" style="font-size:12px">
+                                    <a class="dropdown-item d-flex align-items-center text-white" onclick="setSelectedLanguage('ar')">
+                                        <span>العربية</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <!-- Cart Button -->
+                        <li class="me-2 mb-2 mb-lg-0 d-lg-none list-unstyled p-0 m-0" style="font-size:12px">
+                            <a href="index.html" class="text-uppercase text-white" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>السلة</span>
+                                }
+                                else
+                                {
+                                    <span>Cart</span>
+                                }
+                                <span class="cart-count">(@CartSummaryList.Count())</span>
+                            </a>
+                        </li>
+                        <!-- Navbar Toggler -->
+                        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                    </div>
+
+                    <div class="offcanvas offcanvas-end bg-dark text-white" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
+                        <div class="offcanvas-header">
+                            <h5 class="offcanvas-title" id="offcanvasNavbarLabel">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>القائمة</span>
+                                }
+                                else
+                                {
+                                    <span>Menu</span>
+                                }
+                            </h5>
+                            <style>
+                                .btn-close-white {
+                                    filter: invert(1) grayscale(100%) brightness(200%);
+                                }
+                            </style>
+
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                        </div>
+                        <div class="offcanvas-body">
+                            <ul class="navbar-nav justify-content-end flex-grow-1 gap-1 gap-md-5 pe-3">
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-action="Index" asp-controller="Home">
+                                        @if (SelectedLanguage == "ar")
+                                        {
+                                            <span>الرئيسية</span>
+                                        }
+                                        else
+                                        {
+                                            <span>HOME</span>
+                                        }
+                                    </a>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-white" href="#" id="dropdownShop" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        @if (SelectedLanguage == "ar")
+                                        {
+                                            <span>المتجر</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Shop</span>
+                                        }
+                                    </a>
+                                    <ul class="dropdown-menu list-unstyled bg-dark" aria-labelledby="dropdownShop">
+                                        <li>
+                                            <a asp-action="Buy" asp-route-id="@product.Id" asp-controller="Home" class="dropdown-item text-white">
+                                                @if (SelectedLanguage == "ar")
+                                                {
+                                                    <span>منتجات المتجر</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>Shop Products</span>
+                                                }
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-action="DesignEditor" asp-controller="Home" class="dropdown-item text-white">
+                                                @if (SelectedLanguage == "ar")
+                                                {
+                                                    <span>اصنع زجاجتك الخاصة</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>Create Your Own Bottle</span>
+                                                }
+                                            </a>
+                                        </li>
+
+                                    </ul>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-white" asp-action="ContactUs" asp-controller="Home">
+                                        @if (SelectedLanguage == "ar")
+                                        {
+                                            <span>اتصل بنا</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Contact Us</span>
+                                        }
+                                    </a>
+                                </li>
+                                <!-- Language Dropdown -->
+                                <li class="nav-item dropdown me-2 mb-2 mb-lg-0 d-lg-none  d-lg-none">
+                                    <a class="nav-link dropdown-toggle text-white" id="dropdownLanguage" style="cursor: pointer" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        @if (SelectedLanguage == "en")
+                                        {
+                                            <span>English</span>
+                                        }
+                                        else if (SelectedLanguage == "ar")
+                                        {
+                                            <span>العربية</span>
+                                        }
+                                    </a>
+                                    <ul class="dropdown-menu list-unstyled bg-dark" aria-labelledby="dropdownLanguage">
+                                        <li style="cursor: pointer">
+                                            <a class="dropdown-item d-flex align-items-center text-white" onclick="setSelectedLanguage('en')">
+                                                <span>English</span>
+                                            </a>
+                                        </li>
+                                        <li style="cursor: pointer">
+                                            <a class="dropdown-item d-flex align-items-center text-white" onclick="setSelectedLanguage('ar')">
+                                                <span>العربية</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <!-- Region Dropdown -->
+                                <li class="nav-item dropdown me-2 mb-2 mb-lg-0  d-lg-none" style="margin-left:7px">
+                                    <a class="nav-link dropdown-toggle text-white" id="dropdownRegion" style="cursor: pointer" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        @if (SelectedRegion == "Jordan")
+                                        {
+                                            <span>JOR</span>
+                                        }
+                                        @if (SelectedRegion == "United Arab Emirates")
+                                        {
+                                            <span>UAE</span>
+                                        }
+                                    </a>
+                                    <ul class="dropdown-menu list-unstyled bg-dark" aria-labelledby="dropdownRegion">
+                                        @if (ViewBag.Regions != null)
+                                        {
+                                            foreach (var region in ViewBag.Regions as List<RegionVM>)
+                                            {
+                                                <li style="cursor: pointer">
+                                                    <a class="dropdown-item d-flex align-items-center text-white" onclick="setSelectedRegion('@region.NameEn')">
+                                                        @if (region.NameEn == "Jordan")
+                                                        {
+                                                            <img src="~/File/Images/Flag_of_Jordan.svg" alt="Jordan" style="width: 20px; height: 15px;" class="me-2"> <span>JOR</span>
+                                                        }
+                                                        @if (region.NameEn == "United Arab Emirates")
+                                                        {
+                                                            <img src="~/File/Images/Flag_of_the_United_Arab_Emirates.svg" alt="UAE" style="width: 20px; height: 15px;" class="me-2"> <span>UAE</span>
+                                                        }
+                                                    </a>
+                                                </li>
+                                            }
+                                        }
+                                    </ul>
+                                </li>
+
+                                <!-- Cart Button -->
+                                <li class="me-2 mb-2 mb-lg-0  d-lg-none">
+                                    <a href="index.html" class="text-uppercase text-white" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart">
+                                        @if (SelectedLanguage == "ar")
+                                        {
+                                            <span>السلة</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Cart</span>
+                                        }
+                                        <span class="cart-count">(@CartSummaryList.Count())</span>
+                                    </a>
+                                </li>
+                                @*  <li class="nav-item">
+                                    <a class="nav-link text-white" asp-action="Help" asp-controller="Home">
+                                        @if (SelectedLanguage == "ar")
+                                        {
+                                            <span>
+                                                الشروط والأحكام
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span>Terms & Conditions</span>
+                                        }
+                                    </a>
+                                </li> *@
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Language and Region Dropdowns -->
+                <div class="col-12 col-lg-auto">
+
+                    <ul class="list-unstyled d-flex flex-wrap align-items-center gap-2 m-0 d-lg-none" style="font-size: 14px">
+                        <!-- Shop Products Link -->
+                        <li class="nav-item me-2 mb-2 mb-lg-0">
+                            <a asp-action="Index" asp-controller="Home" class="nav-link text-white">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>الرئيسية</span>
+                                }
+                                else
+                                {
+                                    <span>HOME</span>
+                                }
+                            </a>
+                        </li>
+                        <li class="nav-item me-2 mb-2 mb-lg-0">
+                            <a asp-action="Buy" asp-route-id="@product.Id" asp-controller="Home" class="nav-link text-white">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>منتجات المتجر</span>
+                                }
+                                else
+                                {
+                                    <span>Shop Products</span>
+                                }
+                            </a>
+                        </li>
+
+                        <!-- Create Your Own Bottle Link -->
+                        <li class="nav-item me-2 mb-2 mb-lg-0">
+                            <a asp-action="DesignEditor" asp-controller="Home" class="nav-link text-white">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>اصنع زجاجتك الخاصة</span>
+                                }
+                                else
+                                {
+                                    <span>Create Your Own Bottle</span>
+                                }
+                            </a>
+                        </li>
+                        <li class="nav-item me-2 mb-2 mb-lg-0">
+                            <a asp-action="ContactUs" asp-controller="Home" class="nav-link text-white">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>اتصل بنا</span>
+                                }
+                                else
+                                {
+                                    <span>Contact Us</span>
+                                }
+                            </a>
+                        </li>
+                    </ul>
+                    <ul class="list-unstyled d-flex flex-wrap align-items-center justify-content-between m-0 d-none d-lg-flex" style="font-size: 14px">
+                        <!-- Language Dropdown -->
+                        <li class="nav-item dropdown me-2 mb-2 mb-lg-0">
+                            <a class="nav-link dropdown-toggle text-white" id="dropdownLanguage" style="cursor: pointer" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                @if (SelectedLanguage == "en")
+                                {
+                                    <span>English</span>
+                                }
+                                else if (SelectedLanguage == "ar")
+                                {
+                                    <span>العربية</span>
+                                }
+                            </a>
+                            <ul class="dropdown-menu list-unstyled bg-dark" aria-labelledby="dropdownLanguage">
+                                <li style="cursor: pointer">
+                                    <a class="dropdown-item d-flex align-items-center text-white" onclick="setSelectedLanguage('en')">
+                                        <span>English</span>
+                                    </a>
+                                </li>
+                                <li style="cursor: pointer">
+                                    <a class="dropdown-item d-flex align-items-center text-white" onclick="setSelectedLanguage('ar')">
+                                        <span>العربية</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <!-- Region Dropdown -->
+                        <li class="nav-item dropdown me-2 mb-2 mb-lg-0" style="margin-left:7px">
+                            <a class="nav-link dropdown-toggle text-white" id="dropdownRegion" style="cursor: pointer" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                @if (SelectedRegion == "Jordan")
+                                {
+                                    <span>JOR</span>
+                                }
+                                @if (SelectedRegion == "United Arab Emirates")
+                                {
+                                    <span>UAE</span>
+                                }
+                            </a>
+                            <ul class="dropdown-menu list-unstyled bg-dark" aria-labelledby="dropdownRegion">
+                                @if (ViewBag.Regions != null)
+                                {
+                                    foreach (var region in ViewBag.Regions as List<RegionVM>)
+                                    {
+                                        <li style="cursor: pointer">
+                                            <a class="dropdown-item d-flex align-items-center text-white" onclick="setSelectedRegion('@region.NameEn')">
+                                                @if (region.NameEn == "Jordan")
+                                                {
+                                                    <img src="~/File/Images/Flag_of_Jordan.svg" alt="Jordan" style="width: 20px; height: 15px;" class="me-2"> <span>JOR</span>
+                                                }
+                                                @if (region.NameEn == "United Arab Emirates")
+                                                {
+                                                    <img src="~/File/Images/Flag_of_the_United_Arab_Emirates.svg" alt="UAE" style="width: 20px; height: 15px;" class="me-2"> <span>UAE</span>
+                                                }
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                            </ul>
+                        </li>
+
+                        <!-- Cart Button -->
+                        <li class="me-2 mb-2 mb-lg-0">
+                            <a href="index.html" class="text-uppercase text-white" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart">
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>السلة</span>
+                                }
+                                else
+                                {
+                                    <span>Cart</span>
+                                }
+                                <span class="cart-count">(@CartSummaryList.Count())</span>
+                            </a>
+                        </li>
+                    </ul>
+
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- Cart Offcanvas -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasCart" aria-labelledby="offcanvasCartLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="offcanvasCartLabel">
+                @if (SelectedLanguage == "ar")
+                {
+                    <span>ملخص السلة</span>
+                }
+                else
+                {
+                    <span>Cart Summary</span>
+                }
+            </h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <ul class="list-group mb-3" style="padding-right:0">
+                @if (CartSummaryList.Count() > 0)
+                {
+                    foreach (var cart in CartSummaryList)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <span>@cart.Product.Name</span>
+                                @if (SelectedRegion == "Jordan")
+                                {
+                                    <span>: JOR @cart.ProductPrice </span>
+                                }
+                                else if (SelectedRegion == "United Arab Emirates")
+                                {
+                                    <span>: UAE @cart.ProductPrice</span>
+                                }
+                            </div>
+                            <button class="btn btn-sm btn-danger" onclick="removeFromCart(@cart.OrderNumber)">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </li>
+                    }
+                }
+                else
+                {
+                    <li class="list-group-item">
+                        @if (SelectedLanguage == "ar")
+                        {
+                            <span>سلة التسوق فارغة</span>
+                        }
+                        else
+                        {
+                            <span>Your cart is empty.</span>
+                        }
+                    </li>
+                }
+            </ul>
+            <div class="d-flex justify-content-between flex-column">
+                @{
+                    var deliveryFee = CartSummaryList.FirstOrDefault()?.deliveryFee ?? 0;
+                    var TotalPrice = CartSummaryList.Sum(x => x.Total - deliveryFee);
+                    var sumTotal = TotalPrice + deliveryFee;
+                }
+
+                <div class="d-flex justify-content-between mb-3">
+                    <strong>
+                        @if (SelectedLanguage == "ar")
+                        {
+                            <span>سعر التوصيل:</span>
+                        }
+                        else
+                        {
+                            <span>Delivery Price:</span>
+                        }
+                    </strong>
+                    @if (SelectedRegion == "Jordan")
+                    {
+                        <strong>JOR @deliveryFee</strong>
+                    }
+                    else if (SelectedRegion == "United Arab Emirates")
+                    {
+                        <strong>UAE @deliveryFee</strong>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <strong>
+                        @if (SelectedLanguage == "ar")
+                        {
+                            <span>المجموع الكلي:</span>
+                        }
+                        else
+                        {
+                            <span>Total:</span>
+                        }
+                    </strong>
+                    @if (SelectedRegion == "Jordan")
+                    {
+                        <strong>JOR @sumTotal</strong>
+                    }
+                    else if (SelectedRegion == "United Arab Emirates")
+                    {
+                        <strong>UAE @sumTotal</strong>
+                    }
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <a asp-action="BuyCart" asp-controller="Home" class="btn btn-dark w-100">
+                    @if (SelectedLanguage == "ar")
+                    {
+                        <span>اشتري الآن</span>
+                    }
+                    else
+                    {
+                        <span>Buy Now</span>
+                    }
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Render Body -->
+    @RenderBody()
+
+    <!-- Footer -->
+    <footer id="footer" class="mt-5 container-fluid">
+       
+
+            <div class="row d-flex flex-wrap justify-content-between py-5">
+                <div class="col-md-6 col-sm-6">
+                    <div class="footer-menu footer-menu-002">
+                        <h5 class="widget-title text-uppercase mb-4">
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>روابط سريعة</span>
+                            }
+                            else
+                            {
+                                <span>Quick Links</span>
+                            }
+                        </h5>
+                        <ul class="menu-list list-unstyled text-uppercase border-animation-left fs-6">
+                            <li class="menu-item">
+                                <a asp-action="Index" asp-controller="Home" class="item-anchor">
+                                    @if (SelectedLanguage == "ar")
+                                    {
+                                        <span>الرئيسية</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Home</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-action="Store" asp-controller="Home" class="item-anchor">
+                                    @if (SelectedLanguage == "ar")
+                                    {
+                                        <span>المتجر</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Shop</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-action="DesignEditor" asp-controller="Home" class="item-anchor">
+                                    @if (SelectedLanguage == "ar")
+                                    {
+                                        <span>اصنع زجاجتك الخاصة</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Create Your Own Bottle</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a href="#aboutus" class="item-anchor">
+                                    @if (SelectedLanguage == "ar")
+                                    {
+                                        <span>من نحن</span>
+                                    }
+                                    else
+                                    {
+                                        <span>About Us</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a href="#Feedback" class="item-anchor">
+                                    @if (SelectedLanguage == "ar")
+                                    {
+                                        <span>التقييمات</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Feedback</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-action="contactus" asp-controller="Home" class="item-anchor">
+                                    @if (SelectedLanguage == "ar")
+                                    {
+                                        <span>اتصل بنا</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Contact Us</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a asp-action="Help" asp-controller="Home" class="item-anchor">
+                                    @if (SelectedLanguage == "ar")
+                                    {
+                                        <span>المساعدة والمعلومات</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Terms & Conditions</span>
+                                    }
+                                </a>
+                            </li>
+                             @if (SelectedRegion == "United Arab Emirates")
+                                {
+                                    <li class="menu-item">
+                                        <div class="payment-methods" aria-label="Accepted payment methods">
+                                            <span class="visually-hidden">We accept Visa and MasterCard</span>
+
+                                            <!-- Visa -->
+                                           <span class="payment-icon" role="img" aria-label="Visa" title="Visa">
+                                              <img class="pm-svg visa-svg" src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa" />
+                                            </span>
+
+
+                                            <!-- MasterCard -->
+                                            <span class="payment-icon" role="img" aria-label="MasterCard" title="MasterCard">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 30" class="pm-svg mc-svg">
+                                                    <circle cx="18" cy="15" r="12" fill="#eb001b" opacity="0.95"></circle>
+                                                    <circle cx="32" cy="15" r="12" fill="#f79e1b" opacity="0.95"></circle>
+                                                </svg>
+                                            </span>
+                                        </div>
+                                    </li>
+                                }
+
+                        </ul>
+                    </div>
+                </div>
+                @*                 <div class="col-md-4 col-sm-6">
+                    <div class="footer-menu footer-menu-003">
+                        <h5 class="widget-title text-uppercase mb-4">
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>المساعدة والمعلومات</span>
+                            }
+                            else
+                            {
+                                <span>Help & Info</span>
+                            }
+                        </h5>
+                        <ul class="menu-list list-unstyled text-uppercase border-animation-left fs-6">
+                            <li class="menu-item">
+                            </li>
+                            <li class="menu-item">
+                                <a href="#" class="item-anchor">
+                                    @if (SelectedLanguage == "ar")
+                                    {
+                                        <span>المرتجعات والاستبدالات</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Returns + Exchanges</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="menu-item">
+                                <a href="#" class="item-anchor">
+                                    @if (SelectedLanguage == "ar")
+                                    {
+                                        <span>الشحن والتوصيل</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Shipping + Delivery</span>
+                                    }
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div> *@
+                <div class="col-md-6 col-sm-6">
+                    <div class="footer-menu footer-menu-004 border-animation-left">
+                        <h5 class="widget-title text-uppercase mb-4">
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>اتصل بنا</span>
+                            }
+                            else
+                            {
+                                <span>Contact Us</span>
+                            }
+                        </h5>
+                        <p>
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>هل لديك أي أسئلة أو اقتراحات؟ <a href="mailto:info@oceanaaura.com" class="item-anchor">info@oceanaaura.com</a></span>
+                            }
+                            else
+                            {
+                                <span>Do you have any questions or suggestions? <a href="mailto:info@oceanaaura.com" class="item-anchor">info@oceanaaura.com</a></span>
+                            }
+                        </p>
+
+                        <!-- Social Media Links -->
+                        <div class="social-links">
+                            <ul class="list-unstyled d-flex flex-wrap gap-3">
+                                <li>
+                                    <a href="https://www.instagram.com/oaforce" target="_blank" class="text-secondary">
+                                        <svg width="60" height="60" viewBox="0 0 24 24">
+                                            <use xlink:href="#instagram"></use>
+                                        </svg>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="border-top py-4">
+            <div class="container">
+                <div class="row d-flex flex-column text-center flex-md-row align-items-center justify-content-center">
+                    @*       <div class="col-md-6 d-flex flex-wrap justify-content-center justify-content-md-start">
+                        <div class="payment-option">
+                            <span>
+                                @if (SelectedLanguage == "ar")
+                                {
+                                    <span>خيارات الدفع:</span>
+                                }
+                                else
+                                {
+                                    <span>Payment Option:</span>
+                                }
+                            </span>
+                            <img src="~/File/HomeImg/CashOnDelivery.png" style="width:100px;height:40px" alt="card">
+                        </div>
+                    </div> *@
+                    <div class="col-md-12 text-center text-md-end mt-3 mt-md-0">
+                        <p class="text-center">
+                            © Copyright 2025 Oceana Aura. All rights reserved.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Region Selection Popup Modal -->
+    <!-- Region Selection Popup Modal -->
+    <div class="modal fade" id="regionSelectionModal" tabindex="-1" aria-labelledby="regionSelectionModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="regionSelectionModalLabel">
+                        @if (SelectedLanguage == "ar")
+                        {
+                            <span>اختر منطقتك</span>
+                        }
+                        else
+                        {
+                            <span>Select Your Region</span>
+                        }
+                    </h5>
+                    <!-- إزالة زر الإغلاق (X) -->
+                    <!-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> -->
+                </div>
+                <div class="modal-body">
+                    <p>
+                        @if (SelectedLanguage == "ar")
+                        {
+                            <span>من فضلك اختر منطقتك لتجربة أفضل.</span>
+                        }
+                        else
+                        {
+                            <span>Please select your region for a better experience.</span>
+                        }
+                    </p>
+                    <ul class="list-unstyled">
+                        @if (ViewBag.Regions != null)
+                        {
+                            foreach (var region in ViewBag.Regions as List<RegionVM>)
+                            {
+                                <li style="cursor: pointer" class="mb-2">
+                                    <a class="d-flex align-items-center text-dark" onclick="setSelectedRegion('@region.NameEn')">
+                                        @if (region.NameEn == "Jordan")
+                                        {
+                                            <img src="~/File/Images/Flag_of_Jordan.svg" alt="Jordan" style="width: 20px; height: 15px;" class="me-2"> <span>Jordan (JOR)</span>
+                                        }
+                                        @if (region.NameEn == "United Arab Emirates")
+                                        {
+                                            <img src="~/File/Images/Flag_of_the_United_Arab_Emirates.svg" alt="UAE" style="width: 20px; height: 15px;" class="me-2"> <span>United Arab Emirates (UAE)</span>
+                                        }
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+                    <!-- Error message area -->
+                    <div id="regionErrorMessage" class="text-danger text-center mt-2" style="display:none;">
+                    </div>
+
+                    <!-- Spinner/Loading Indicator -->
+                    <div id="loadingSpinner" class="text-center" style="display: none;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button id="go-up-btn" class="text-center fw-bold d-flex justify-content-center align-items-center h1" title="Go to top">↑</button>
+
+    <!-- Scripts -->
+    <script src="~/js/HomeJs/js/jquery.min.js" defer></script>
+<script src="~/js/HomeJs/js/plugins.js" defer></script>
+<script src="~/js/HomeJs/js/SmoothScroll.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js" defer></script>
+<script src="~/js/HomeJs/js/script.min.js" defer></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function setSelectedLanguage(selectedLanguage) {
+            $.ajax({
+                url: '@Url.Action("SetLanguage", "Home")',
+                type: 'POST',
+                data: { culture: selectedLanguage },
+                success: function (response) {
+                    if (response.success) {
+                        location.reload();
+                    }
+                },
+                error: function () {
+                    alert('There was an error setting the language.');
+                }
+            });
+        }
+
+        function setSelectedRegion(selectedRegion) {
+    $('#loadingSpinner').show();
+    $('#regionErrorMessage').hide().text('');
+
+    $.ajax({
+        url: '@Url.Action("SetSelectedRegion", "Home")',
+        type: 'POST',
+        data: { selectedRegion },
+        success: function (response) {
+            $('#loadingSpinner').hide();
+
+            if (response.success) {
+                const modalEl = document.getElementById('regionSelectionModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                modal?.hide();
+
+                location.reload();
+            } else {
+                $('#regionErrorMessage')
+                    .text(response.message || 'Failed to set region.')
+                    .show();
+            }
+        },
+        error: function (xhr) {
+            $('#loadingSpinner').hide();
+            let msg = 'Network error';
+            if (xhr.status === 500) msg = 'Server error';
+            $('#regionErrorMessage').text(msg).show();
+        }
+    });
+}
+
+        function removeFromCart(orderNumber) {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Do you really want to remove this item from the cart?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Yes, remove it!"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '/Home/RemoveFromCart',
+                        type: 'POST',
+                        data: { orderNumber: orderNumber },
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: "Removed!",
+                                    text: "The item has been removed from your cart.",
+                                    icon: "success",
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: "Error!",
+                                    text: "Failed to remove the item. Please try again.",
+                                    icon: "error",
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                });
+                            }
+                        },
+                        error: function () {
+                            Swal.fire({
+                                title: "Error!",
+                                text: "An error occurred while removing the item. Please try again.",
+                                icon: "error",
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Check if the region has already been selected
+            const isRegionSelected = sessionStorage.getItem("regionSelected");
+
+            if (!isRegionSelected) {
+                // Show the region selection modal
+                const regionModal = new bootstrap.Modal(document.getElementById('regionSelectionModal'));
+                regionModal.show();
+
+                // Set a flag in session storage to indicate the region has been selected
+                sessionStorage.setItem("regionSelected", "true");
+            }
+        });
+
+            
+    </script>
+    <script>
+        window.onscroll = function () {
+            const goUpBtn = document.getElementById('go-up-btn');
+            if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+                goUpBtn.style.display = 'block'; // Show the button
+            } else {
+                goUpBtn.style.display = 'none'; // Hide the button
+            }
+        };
+
+        // Scroll to Top on Button Click
+        document.getElementById('go-up-btn').addEventListener('click', function () {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth' // Smooth scroll
+            });
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,20 @@
+﻿@{
+    ViewBag.Title = "Secure Checkout";
+    Layout = "../Shared/_Layout.cshtml";
+    var Regions = ViewBag.Regions as List<OceanaAura.Web.Models.BuyVM.RegionVM>;
+    var SelectedRegion = ViewBag.SelectedRegionPage;
+    var colors = (List<OceanaAura.Web.Models.Colors.ColorVM>)ViewBag.Colors;
+    var color = new OceanaAura.Web.Models.Colors.ColorVM();
+    var CartSummaryList = ViewBag.CartSummaryList as List<OceanaAura.Web.Models.BuyVM.OrderSummary>;
+    var Products = ViewBag.Products as List<OceanaAura.Web.Models.Products.ProductVMHome>;
+    var product = Products?.FirstOrDefault();
+}
+
+<h2>Secure Payment</h2>
+
+
+
+<script src="https://eu-prod.oppwa.com/v1/paymentWidgets.js?checkoutId=@ViewBag.CheckoutId"></script>
+<form action="/Payment/Result" class="paymentWidgets" data-brands="VISA MASTER">
+    VISA MASTER
+</form>

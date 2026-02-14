@@ -1,0 +1,93 @@
+﻿@{
+    ViewBag.Title = "Payment Result";
+    Layout = "../Shared/_Layout.cshtml";
+    var Regions = ViewBag.Regions as List<OceanaAura.Web.Models.BuyVM.RegionVM>;
+    var SelectedRegionPage = ViewBag.SelectedRegionPage;
+    var colors = (List<OceanaAura.Web.Models.Colors.ColorVM>)ViewBag.Colors;
+    var color = new OceanaAura.Web.Models.Colors.ColorVM();
+    var Products = ViewBag.Products as List<OceanaAura.Web.Models.Products.ProductVMHome>;
+    var product = Products?.FirstOrDefault();
+    string status = ViewBag.Status?.ToString() ?? "Unknown";
+    string message = ViewBag.Message?.ToString() ?? "No message provided.";
+    string iconSvg = "";
+    string heading = "";
+    string buttonClass = "btn btn-secondary";
+    string buttonText = "Back to Shop";
+
+    switch (status.ToLower())
+    {
+        case "success":
+        case "approved":
+            iconSvg = "✔️";
+            heading = "Payment Successful";
+            buttonClass = "btn btn-success";
+            buttonText = "Continue Shopping";
+            break;
+        case "declined":
+            iconSvg = "❌";
+            heading = "Payment Declined";
+            buttonClass = "btn btn-danger";
+            buttonText = "Try Again";
+            break;
+        case "cancel":
+            iconSvg = "🚫";
+            heading = "Payment Cancelled";
+            buttonClass = "btn btn-warning";
+            buttonText = "Try Again";
+            break;
+        case "error":
+        case "technical_error":
+            iconSvg = "⚠️";
+            heading = "Technical Error";
+            buttonClass = "btn btn-outline-warning";
+            buttonText = "Try Again Later";
+            break;
+        case "pending":
+        case "review":
+        case "feedback":
+            iconSvg = "⏳";
+            heading = "Payment Under Review";
+            buttonClass = "btn btn-info";
+            buttonText = "Back to Shop";
+            break;
+        default:
+            iconSvg = "❓";
+            heading = "Unknown Payment Status";
+            break;
+    }
+}
+
+<div class="payment-result-container text-center my-5">
+    <div class="icon mb-4" style="font-size: 64px;">@Html.Raw(iconSvg)</div>
+    <h2 class="mb-3">@heading</h2>
+    <p class="lead">@message</p>
+    <a href="/Home/Index" class="@buttonClass mt-4 px-4 py-2">@buttonText</a>
+</div>
+
+<style>
+    .payment-result-container {
+        max-width: 600px;
+        margin: auto;
+        padding: 2rem;
+        background: #fff;
+        border-radius: 1rem;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.08);
+    }
+
+        .payment-result-container h2 {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .payment-result-container p.lead {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .payment-result-container .btn {
+            font-size: 1rem;
+            border-radius: 2rem;
+        }
+
+   
+</style>
