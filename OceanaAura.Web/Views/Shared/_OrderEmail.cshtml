@@ -1,135 +1,468 @@
 ﻿@using OceanaAura.Application.Features.Invoice.Commands.AddInvoice
 @model InvoiceDetails
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invoice</title>
     <style>
+        body, table, td, p, a, h1, h2, h3, span {
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
+            width: 100% !important;
+            min-width: 100%;
+            background-color: #f4f6f8;
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.5;
+            color: #333333;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
         }
 
-        .invoice-container {
-            max-width: 1250px;
-            margin: 0 auto;
-            padding: 20px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            background-color: #f9f9f9;
-        }
-
-        .invoice-header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-            .invoice-header h1 {
-                margin: 0;
-                font-size: 24px;
-                color: #333;
-            }
-
-            .invoice-header img {
-                max-width: 150px; /* Adjust the size of the logo */
-                margin-bottom: 10px;
-            }
-
-        .invoice-details {
-            margin-bottom: 20px;
-        }
-
-            .invoice-details h2 {
-                margin: 0 0 10px 0;
-                font-size: 20px;
-                color: #555;
-            }
-
-            .invoice-details p {
-                margin: 5px 0;
-            }
-
-        .invoice-table {
-            width: 100%;
+        table {
+            border-spacing: 0;
             border-collapse: collapse;
-            margin-bottom: 20px;
+            mso-table-lspace: 0pt;
+            mso-table-rspace: 0pt;
         }
 
-            .invoice-table th, .invoice-table td {
-                border: 1px solid #ddd;
-                padding: 8px;
-                text-align: left;
+        img {
+            border: 0;
+            outline: none;
+            text-decoration: none;
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .wrapper {
+            width: 100%;
+            background-color: #f4f6f8;
+            padding: 20px 10px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border: 1px solid #dddddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #ffffff;
+            padding: 24px 20px 10px 20px;
+            text-align: center;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+            .header h1 {
+                font-size: 26px;
+                line-height: 1.3;
+                color: #1f2937;
+                margin-bottom: 6px;
+                font-weight: 700;
             }
 
-            .invoice-table th {
-                background-color: #f2f2f2;
+            .header h2 {
+                font-size: 18px;
+                line-height: 1.4;
+                color: #4b5563;
+                font-weight: 600;
             }
 
-        .invoice-total {
-            text-align: right;
+        .section {
+            padding: 20px;
+        }
+
+        .section-title {
             font-size: 18px;
-            font-weight: bold;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 14px;
+        }
+
+        .details-table {
+            width: 100%;
+            border: 1px solid #e5e7eb;
+        }
+
+            .details-table td {
+                padding: 10px 12px;
+                border-bottom: 1px solid #e5e7eb;
+                font-size: 14px;
+                vertical-align: top;
+            }
+
+            .details-table tr:last-child td {
+                border-bottom: none;
+            }
+
+        .label {
+            width: 170px;
+            font-weight: 700;
+            color: #374151;
+            background-color: #f9fafb;
+        }
+
+        .value {
+            color: #111827;
+            word-break: break-word;
+        }
+
+        .items-table {
+            width: 100%;
+            border: 1px solid #e5e7eb;
+        }
+
+            .items-table th {
+                background-color: #f3f4f6;
+                color: #374151;
+                text-align: left;
+                font-size: 14px;
+                font-weight: 700;
+                padding: 12px 10px;
+                border: 1px solid #e5e7eb;
+            }
+
+            .items-table td {
+                font-size: 14px;
+                color: #111827;
+                padding: 10px;
+                border: 1px solid #e5e7eb;
+                vertical-align: top;
+                word-break: break-word;
+            }
+
+        .mobile-item-label {
+            display: none;
+            font-size: 12px;
+            font-weight: 700;
+            color: #6b7280;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .mobile-item-value {
+            display: block;
+            color: #111827;
+        }
+
+        .totals-box {
+            width: 100%;
+            max-width: 360px;
+            margin-left: auto;
+            border: 1px solid #e5e7eb;
+        }
+
+            .totals-box td {
+                padding: 10px 12px;
+                font-size: 14px;
+                border-bottom: 1px solid #e5e7eb;
+            }
+
+            .totals-box tr:last-child td {
+                border-bottom: none;
+            }
+
+        .totals-label {
+            font-weight: 700;
+            color: #374151;
+            background-color: #f9fafb;
+        }
+
+        .totals-value {
+            text-align: right;
+            color: #111827;
+            font-weight: 600;
+        }
+
+        .grand-total .totals-label,
+        .grand-total .totals-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .footer-space {
+            height: 10px;
+            line-height: 10px;
+            font-size: 10px;
+        }
+
+        @@media only screen and (max-width: 600px) {
+            .wrapper {
+                padding: 10px 6px !important;
+            }
+
+            .container {
+                border-radius: 0 !important;
+            }
+
+            .header {
+                padding: 18px 14px 10px 14px !important;
+            }
+
+                .header h1 {
+                    font-size: 22px !important;
+                }
+
+                .header h2 {
+                    font-size: 16px !important;
+                }
+
+            .section {
+                padding: 14px !important;
+            }
+
+            .section-title {
+                font-size: 16px !important;
+                margin-bottom: 10px !important;
+            }
+
+            .details-table,
+            .details-table tbody,
+            .details-table tr,
+            .details-table td {
+                display: block !important;
+                width: 100% !important;
+            }
+
+                .details-table tr {
+                    border-bottom: 1px solid #e5e7eb !important;
+                }
+
+                    .details-table tr:last-child {
+                        border-bottom: none !important;
+                    }
+
+                .details-table td {
+                    border: none !important;
+                    padding: 8px 10px !important;
+                }
+
+            .label {
+                width: 100% !important;
+                background-color: #f9fafb !important;
+                font-size: 13px !important;
+                padding-bottom: 4px !important;
+            }
+
+            .value {
+                font-size: 14px !important;
+                padding-top: 0 !important;
+            }
+
+            .items-table,
+            .items-table thead,
+            .items-table tbody,
+            .items-table th,
+            .items-table td,
+            .items-table tr {
+                display: block !important;
+                width: 100% !important;
+            }
+
+                .items-table thead {
+                    display: none !important;
+                }
+
+            .items-table {
+                border: none !important;
+            }
+
+                .items-table tr {
+                    margin-bottom: 14px !important;
+                    border: 1px solid #e5e7eb !important;
+                    border-radius: 6px !important;
+                    overflow: hidden !important;
+                    background-color: #ffffff !important;
+                }
+
+                .items-table td {
+                    border: none !important;
+                    border-bottom: 1px solid #f0f0f0 !important;
+                    padding: 10px 12px !important;
+                    text-align: left !important;
+                }
+
+                    .items-table td:last-child {
+                        border-bottom: none !important;
+                    }
+
+            .mobile-item-label {
+                display: block !important;
+            }
+
+            .totals-box {
+                max-width: 100% !important;
+            }
+
+                .totals-box td {
+                    font-size: 14px !important;
+                    padding: 10px !important;
+                }
+
+            .totals-value {
+                text-align: right !important;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="invoice-container">
-        <div class="invoice-header">
-            <!-- Add the header title -->
-            <h1>Oceana Aura</h1>
-            <h2>Invoice for Order #@Model.OrderId</h2>
-        </div>
+    <div class="wrapper">
+        <table role="presentation" width="100%">
+            <tr>
+                <td align="center">
+                    <table role="presentation" class="container" width="100%">
+                        <tr>
+                            <td class="header">
+                                <h1>Oceana Aura</h1>
+                                <h2>Invoice for Order #@Model.OrderId</h2>
+                            </td>
+                        </tr>
 
-        <div class="invoice-details">
-            <h2>Customer Details</h2>
-            <p><strong>Name:</strong> @Model.FirstName @Model.LastName</p>
-            <p><strong>Email:</strong> @Model.Email</p>
-            <p><strong>Phone:</strong> @Model.PhoneNumber</p>
-            <p><strong>Address:</strong> @Model.Address, @Model.City, @Model.PostalCode</p>
-            <p><strong>Apartment:</strong> @Model.Apartment</p>
-            <p><strong>Region:</strong> @Model.Region</p>
-            <p><strong>Delivery Region:</strong> @Model.DeliveryRegion</p>
-            <p><strong>Create On:</strong> @Model.CreateOn</p>
-        </div>
+                        <tr>
+                            <td class="section">
+                                <div class="section-title">Customer Details</div>
 
-        <table class="invoice-table">
-            <thead>
-                <tr>
-                    <th>Product</th>
-                    <th>Size</th>
-                    <th>Color</th>
-                    <th>Quantity</th>
-                    <th>Lid</th>
-                    <th>Font Type - Text</th>
-                    <th>Customization Fees</th>
-                    <th>Price</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var cart in Model.Carts)
-                {
-                    <tr>
-                        <td>@cart.ProductName</td>
-                        <td>@cart.SizeName</td>
-                        <td>@cart.ColorName</td>
-                        <td>@cart.Quantity</td>
-                        <td>@cart.LidName - @cart.LidPriceString</td>
-                        <td>@cart.FontFamily - <span>@cart.Text</span></td>
-                        <td>@cart.CustomizationFeesPriceString</td>
-                        <td>@cart.ProductPriceString</td>
-                    </tr>
-                }
-            </tbody>
+                                <table role="presentation" class="details-table" width="100%">
+                                    <tr>
+                                        <td class="label">Name</td>
+                                        <td class="value">@Model.FirstName @Model.LastName</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label">Email</td>
+                                        <td class="value">@Model.Email</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label">Phone</td>
+                                        <td class="value">@Model.PhoneNumber</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label">Address</td>
+                                        <td class="value">@Model.Address, @Model.City, @Model.PostalCode</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label">Apartment</td>
+                                        <td class="value">@Model.Apartment</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label">Region</td>
+                                        <td class="value">@Model.Region</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label">Delivery Region</td>
+                                        <td class="value">@Model.DeliveryRegion</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="label">Created On</td>
+                                        <td class="value">@Model.CreateOn</td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="section">
+                                <div class="section-title">Order Items</div>
+
+                                <table role="presentation" class="items-table" width="100%">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Size</th>
+                                            <th>Color</th>
+                                            <th>Quantity</th>
+                                            <th>Lid</th>
+                                            <th>Font Type - Text</th>
+                                            <th>Customization Fees</th>
+                                            <th>Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var cart in Model.Carts)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <span class="mobile-item-label">Product</span>
+                                                    <span class="mobile-item-value">@cart.ProductName</span>
+                                                </td>
+                                                <td>
+                                                    <span class="mobile-item-label">Size</span>
+                                                    <span class="mobile-item-value">@cart.SizeName</span>
+                                                </td>
+                                                <td>
+                                                    <span class="mobile-item-label">Color</span>
+                                                    <span class="mobile-item-value">@cart.ColorName</span>
+                                                </td>
+                                                <td>
+                                                    <span class="mobile-item-label">Quantity</span>
+                                                    <span class="mobile-item-value">@cart.Quantity</span>
+                                                </td>
+                                                <td>
+                                                    <span class="mobile-item-label">Lid</span>
+                                                    <span class="mobile-item-value">@cart.LidName - @cart.LidPriceString</span>
+                                                </td>
+                                                <td>
+                                                    <span class="mobile-item-label">Font Type - Text</span>
+                                                    <span class="mobile-item-value">@cart.FontFamily - <span>@cart.Text</span></span>
+                                                </td>
+                                                <td>
+                                                    <span class="mobile-item-label">Customization Fees</span>
+                                                    <span class="mobile-item-value">@cart.CustomizationFeesPriceString</span>
+                                                </td>
+                                                <td>
+                                                    <span class="mobile-item-label">Price</span>
+                                                    <span class="mobile-item-value">@cart.ProductPriceString</span>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="section">
+                                <table role="presentation" class="totals-box" width="100%">
+                                    <tr>
+                                        <td class="totals-label">Subtotal</td>
+                                        <td class="totals-value">@Model.SubTotalString</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="totals-label">Shipping</td>
+                                        <td class="totals-value">@Model.ShippingString</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="totals-label">Total Customization Fees</td>
+                                        <td class="totals-value">@Model.TotalCustomizationString</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="totals-label">Lids Price</td>
+                                        <td class="totals-value">@Model.TotalLidPriceString</td>
+                                    </tr>
+                                    <tr class="grand-total">
+                                        <td class="totals-label">Total Price</td>
+                                        <td class="totals-value">@Model.TotalPriceString</td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="footer-space">&nbsp;</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
         </table>
-
-        <div class="invoice-total">
-            <p><strong>Subtotal:</strong> @Model.SubTotalString</p>
-            <p><strong>Shipping:</strong> @Model.ShippingString</p>
-            <p><strong>Total Customization Fees:</strong> @Model.TotalCustomizationString</p>
-            <p><strong>Lids Price:</strong> @Model.TotalLidPriceString</p>
-            @* <p><strong>SubTotal Price:</strong> @Model.SubTotalPriceString</p> *@
-            <p><strong>Total Price:</strong> @Model.TotalPriceString</p>
-        </div>
     </div>
 </body>
 </html>

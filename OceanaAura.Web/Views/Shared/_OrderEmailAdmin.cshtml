@@ -1,38 +1,64 @@
 ﻿@using OceanaAura.Application.Features.Invoice.Commands.AddInvoice
 @model InvoiceDetails
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invoice</title>
     <style>
+        body, table, td, th, p, h1, h2, span {
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            font-family: Arial, sans-serif;
+            width: 100% !important;
+            min-width: 100%;
+            font-family: Arial, Helvetica, sans-serif;
             line-height: 1.6;
-            color: #333;
+            color: #333333;
+            background-color: #f5f5f5;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+
+        table {
+            border-spacing: 0;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .page-wrap {
+            width: 100%;
+            padding: 16px 8px;
+            background-color: #f5f5f5;
         }
 
         .invoice-container {
             max-width: 1250px;
             margin: 0 auto;
             padding: 20px;
-            border: 1px solid #ddd;
+            border: 1px solid #dddddd;
             border-radius: 5px;
             background-color: #f9f9f9;
         }
 
         .invoice-header {
-            text-align: center;w
+            text-align: center;
             margin-bottom: 20px;
         }
 
             .invoice-header h1 {
                 margin: 0;
                 font-size: 24px;
-                color: #333;
+                color: #333333;
             }
 
             .invoice-header img {
-                max-width: 150px; /* Adjust the size of the logo */
-                margin-bottom: 10px;
+                max-width: 150px;
+                margin: 0 auto 10px auto;
+                display: block;
             }
 
         .invoice-details {
@@ -42,11 +68,12 @@
             .invoice-details h2 {
                 margin: 0 0 10px 0;
                 font-size: 20px;
-                color: #555;
+                color: #555555;
             }
 
             .invoice-details p {
                 margin: 5px 0;
+                word-break: break-word;
             }
 
         .invoice-table {
@@ -55,79 +82,200 @@
             margin-bottom: 20px;
         }
 
-            .invoice-table th, .invoice-table td {
-                border: 1px solid #ddd;
+            .invoice-table th,
+            .invoice-table td {
+                border: 1px solid #dddddd;
                 padding: 8px;
                 text-align: left;
+                vertical-align: top;
+                word-break: break-word;
             }
 
             .invoice-table th {
                 background-color: #f2f2f2;
             }
 
+        .mobile-label {
+            display: none;
+            font-size: 12px;
+            font-weight: bold;
+            color: #666666;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .mobile-value {
+            display: block;
+        }
+
         .invoice-total {
             text-align: right;
             font-size: 18px;
             font-weight: bold;
         }
+
+            .invoice-total p {
+                margin: 6px 0;
+                word-break: break-word;
+            }
+
+        @@media only screen and (max-width: 600px) {
+            .page-wrap {
+                padding: 8px 4px !important;
+            }
+
+            .invoice-container {
+                padding: 12px !important;
+                border-radius: 0 !important;
+            }
+
+            .invoice-header h1 {
+                font-size: 22px !important;
+            }
+
+            .invoice-details h2 {
+                font-size: 18px !important;
+            }
+
+            .invoice-details p {
+                font-size: 14px !important;
+            }
+
+            .invoice-table,
+            .invoice-table thead,
+            .invoice-table tbody,
+            .invoice-table th,
+            .invoice-table td,
+            .invoice-table tr {
+                display: block !important;
+                width: 100% !important;
+            }
+
+                .invoice-table thead {
+                    display: none !important;
+                }
+
+            .invoice-table {
+                border: none !important;
+            }
+
+                .invoice-table tr {
+                    margin-bottom: 14px !important;
+                    border: 1px solid #dddddd !important;
+                    background-color: #ffffff !important;
+                }
+
+                .invoice-table td {
+                    display: block !important;
+                    width: 100% !important;
+                    border: none !important;
+                    border-bottom: 1px solid #eeeeee !important;
+                    padding: 10px !important;
+                    text-align: left !important;
+                    box-sizing: border-box !important;
+                }
+
+                    .invoice-table td:last-child {
+                        border-bottom: none !important;
+                    }
+
+            .mobile-label {
+                display: block !important;
+            }
+
+            .invoice-total {
+                text-align: left !important;
+                font-size: 16px !important;
+            }
+
+                .invoice-total p strong {
+                    display: inline-block;
+                    min-width: 170px;
+                }
+        }
     </style>
 </head>
 <body>
-    <div class="invoice-container">
-        <div class="invoice-header">
-            <!-- Add the header title -->
-            <h1>Oceana Aura</h1>
-        </div>
+    <div class="page-wrap">
+        <div class="invoice-container">
+            <div class="invoice-header">
+                <h1>Oceana Aura</h1>
+            </div>
 
-        <div class="invoice-details">
-            <h2>Customer Details</h2>
-            <p><strong>Name:</strong> @Model.FirstName @Model.LastName</p>
-            <p><strong>Email:</strong> @Model.Email</p>
-            <p><strong>Phone:</strong> @Model.PhoneNumber</p>
-            <p><strong>Address:</strong> @Model.Address, @Model.City, @Model.PostalCode</p>
-            <p><strong>Apartment:</strong> @Model.Apartment</p>
-            <p><strong>Region:</strong> @Model.Region</p>
-            <p><strong>Delivery Region:</strong> @Model.DeliveryRegion</p>
-            <p><strong>Create On:</strong> @Model.CreateOn</p>
-        </div>
+            <div class="invoice-details">
+                <h2>Customer Details</h2>
+                <p><strong>Name:</strong> @Model.FirstName @Model.LastName</p>
+                <p><strong>Email:</strong> @Model.Email</p>
+                <p><strong>Phone:</strong> @Model.PhoneNumber</p>
+                <p><strong>Address:</strong> @Model.Address, @Model.City, @Model.PostalCode</p>
+                <p><strong>Apartment:</strong> @Model.Apartment</p>
+                <p><strong>Region:</strong> @Model.Region</p>
+                <p><strong>Delivery Region:</strong> @Model.DeliveryRegion</p>
+                <p><strong>Create On:</strong> @Model.CreateOn</p>
+            </div>
 
-        <table class="invoice-table">
-            <thead>
-                <tr>
-                    <th>Product</th>
-                    <th>Size</th>
-                    <th>Color</th>
-                    <th>Quantity</th>
-                    <th>Lid</th>
-                    <th>Font Type - Text</th>
-                    <th>Customization Fees</th>
-                    <th>Price</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var cart in Model.Carts)
-                {
+            <table class="invoice-table">
+                <thead>
                     <tr>
-                        <td>@cart.ProductName</td>
-                        <td>@cart.SizeName</td>
-                        <td>@cart.ColorName</td>
-                        <td>@cart.Quantity</td>
-                        <td>@cart.LidName - @cart.LidPriceString</td>
-                        <td>@cart.FontFamily - <span>@cart.Text</span></td>
-                        <td>@cart.CustomizationFeesPriceString</td>
-                        <td>@cart.ProductPriceString</td>
+                        <th>Product</th>
+                        <th>Size</th>
+                        <th>Color</th>
+                        <th>Quantity</th>
+                        <th>Lid</th>
+                        <th>Font Type - Text</th>
+                        <th>Customization Fees</th>
+                        <th>Price</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (var cart in Model.Carts)
+                    {
+                        <tr>
+                            <td>
+                                <span class="mobile-label">Product</span>
+                                <span class="mobile-value">@cart.ProductName</span>
+                            </td>
+                            <td>
+                                <span class="mobile-label">Size</span>
+                                <span class="mobile-value">@cart.SizeName</span>
+                            </td>
+                            <td>
+                                <span class="mobile-label">Color</span>
+                                <span class="mobile-value">@cart.ColorName</span>
+                            </td>
+                            <td>
+                                <span class="mobile-label">Quantity</span>
+                                <span class="mobile-value">@cart.Quantity</span>
+                            </td>
+                            <td>
+                                <span class="mobile-label">Lid</span>
+                                <span class="mobile-value">@cart.LidName - @cart.LidPriceString</span>
+                            </td>
+                            <td>
+                                <span class="mobile-label">Font Type - Text</span>
+                                <span class="mobile-value">@cart.FontFamily - <span>@cart.Text</span></span>
+                            </td>
+                            <td>
+                                <span class="mobile-label">Customization Fees</span>
+                                <span class="mobile-value">@cart.CustomizationFeesPriceString</span>
+                            </td>
+                            <td>
+                                <span class="mobile-label">Price</span>
+                                <span class="mobile-value">@cart.ProductPriceString</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
 
-        <div class="invoice-total">
-            <p><strong>Subtotal:</strong> @Model.SubTotalString</p>
-            <p><strong>Shipping:</strong> @Model.ShippingString</p>
-            <p><strong>Total Customization Fees:</strong> @Model.TotalCustomizationString</p>
-            <p><strong>Lids Price:</strong> @Model.TotalLidPriceString</p>
-            <p><strong>Total Price:</strong> @Model.TotalPriceString</p>
-            <p><strong>SubTotal Price:</strong> @Model.SubTotalPriceString</p>
+            <div class="invoice-total">
+                <p><strong>Subtotal:</strong> @Model.SubTotalString</p>
+                <p><strong>Shipping:</strong> @Model.ShippingString</p>
+                <p><strong>Total Customization Fees:</strong> @Model.TotalCustomizationString</p>
+                <p><strong>Lids Price:</strong> @Model.TotalLidPriceString</p>
+                <p><strong>Total Price:</strong> @Model.TotalPriceString</p>
+                <p><strong>SubTotal Price:</strong> @Model.SubTotalPriceString</p>
+            </div>
         </div>
     </div>
 </body>
