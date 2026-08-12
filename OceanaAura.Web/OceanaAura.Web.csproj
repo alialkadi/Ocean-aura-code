@@ -32,7 +32,7 @@
 
   <ItemGroup>
     <Folder Include="wwwroot\css\HomeDesign\" />
-    <Folder Include="wwwroot\File\ColorsImg\" />
+    <Folder Include="wwwroot\File\" />
   </ItemGroup>
 
 </Project>

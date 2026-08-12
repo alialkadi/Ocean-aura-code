@@ -59,7 +59,33 @@ if (!app.Environment.IsDevelopment())
 app.UseSerilogRequestLogging();
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+//var maintenanceMode = builder.Configuration.GetValue<bool>("MaintenanceMode");
 
+//if (maintenanceMode)
+//{
+//    app.Use(async (context, next) =>
+//    {
+//        var path = context.Request.Path.Value?.ToLower();
+
+//        if (path != null &&
+//           (path.StartsWith("/maintenance") ||
+//            path.StartsWith("/admin") ||
+//            path.StartsWith("/auth") ||
+//            path.StartsWith("/bottleinventory") ||
+//            path.StartsWith("/customizeinventory") ||
+//            path.StartsWith("/css") ||
+//            path.StartsWith("/js") ||
+//            path.StartsWith("/images") ||
+//            path.StartsWith("/lib") ||
+//            path.StartsWith("/favicon")))
+//        {
+//            await next();
+//            return;
+//        }
+
+//        context.Response.Redirect("/maintenance");
+//    });
+//}
 // Ensure session middleware is placed here, before routing
 app.UseSession(); // Enable session
 

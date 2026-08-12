@@ -31,16 +31,17 @@
 
 <style>
     /* ===========================
-           YOUR ORIGINAL CSS (kept)
-           =========================== */
-    /* Custom CSS for the spinner */
+       OceanaAura Buy Page CSS
+       Responsive bottle preview fix
+       =========================== */
+
     .spinner-border {
         width: 5rem;
         height: 5rem;
         border: 1em solid black;
         border-right-color: transparent;
         border-radius: 50%;
-        animation: spinner-border 0.75s linear infinite;
+        animation: spinner-border .75s linear infinite;
     }
 
     @@keyframes spinner-border {
@@ -53,83 +54,251 @@
         padding: 0 15px;
     }
 
-    .design-card-container {
-        position: relative;
-        width: 100%;
-        height: 500px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        background-color: #f8f9fa;
-        border-radius: 8px;
+    /* ===========================
+       Layout
+       =========================== */
+
+    .row.w-100.h-100.p-3 {
+        gap: 0;
+    }
+
+    .card {
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, .08);
         overflow: hidden;
+        background: #fff;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    /* ===========================
+       Sticky preview
+       =========================== */
+
+    .sticky-preview {
+        align-self: flex-start;
+    }
+
+    @@media (min-width: 768px) {
+        .sticky-preview {
+            position: sticky;
+            top: 80px;
+            z-index: 1;
+        }
+
+            .sticky-preview .card {
+                max-height: calc(100vh - 100px);
+            }
+    }
+
+    /* ===========================
+       Bottle preview area
+       =========================== */
+
+    .design-card-container {
+        width: 100%;
+        min-height: clamp(320px, 70vh, 720px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border-radius: 14px;
+        overflow: hidden;
+        padding: clamp(12px, 2vw, 28px);
     }
 
     .design-image-wrapper {
         position: relative;
-        width: 35%;
+        width: min(42vw, 360px);
         height: 100%;
+        max-height: 680px;
         display: flex;
-        justify-content: center;
         align-items: center;
+        justify-content: center;
+        transform-origin: bottom center;
+        transition: transform .25s ease;
     }
 
     .design-image {
+        width: 100%;
+        height: 100%;
         max-width: 100%;
         max-height: 100%;
         object-fit: contain;
+        display: block;
     }
 
+    /*
+       Main fix:
+       Text now scales with bottle wrapper, not fixed screen pixels.
+    */
     .design-text-overlay {
         position: absolute;
-        bottom: 35px;
-        left: 0;
-        width: 100%;
+        left: 50%;
+        bottom: 10.5%;
+        transform: translateX(-50%);
+        width: 58%;
         text-align: center;
         color: silver;
-        font-size: 22px;
+        /* font-size: 22px; */
+        line-height: 1.2;
         pointer-events: none;
-        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, .55);
         white-space: pre-line;
-        margin: 0 auto;
-        line-height: 1.3;
+        word-break: break-word;
+        overflow-wrap: anywhere;
     }
 
+    /* Arabic */
+    .arabic-text {
+        font-family: 'DecoType-Thuluth-II', sans-serif;
+        direction: rtl;
+        letter-spacing: 0;
+    }
+
+    /* ===========================
+       Form controls
+       =========================== */
+
+    .form-select,
+    .form-control {
+        border-radius: 10px;
+        padding: 10px 14px;
+        border: 1px solid #ced4da;
+        box-shadow: none;
+    }
+
+        .form-select:focus,
+        .form-control:focus {
+            border-color: #111;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, .08);
+        }
+
+    .btn {
+        border-radius: 10px;
+        padding: 10px 15px;
+        font-weight: 600;
+        transition: all .25s ease;
+    }
+
+    .btn-primary {
+        background: #000;
+        border-color: #000;
+    }
+
+        .btn-primary:hover {
+            background: #222;
+            border-color: #222;
+        }
+
+        .btn-primary:disabled {
+            background: #999;
+            border-color: #999;
+            cursor: not-allowed;
+        }
+
+    .btn-secondary {
+        background: #6c757d;
+        border-color: #6c757d;
+    }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            border-color: #545b62;
+        }
+
+    /* ===========================
+       Color circles
+       =========================== */
+
     .color-circle {
-        width: 40px;
-        height: 40px;
+        width: 42px;
+        height: 42px;
         border-radius: 50%;
         cursor: pointer;
         background-size: cover;
         background-position: center;
         margin: 5px;
         border: 2px solid transparent;
-        transition: all 0.3s;
+        transition: all .25s ease;
         display: inline-block;
         position: relative;
     }
 
+        .color-circle:hover {
+            transform: translateY(-2px);
+        }
+
         .color-circle.selected {
             border-color: #000;
-            transform: scale(1.1);
+            transform: scale(1.12);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
         }
 
-        .color-circle.sold-out {
-            opacity: 0.5;
-            position: relative;
-            cursor: not-allowed;
+    /* ===========================
+       Lid cards
+       =========================== */
+
+    .lids-container {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .lid-card {
+        min-width: 0;
+        aspect-ratio: 3 / 4;
+        cursor: pointer;
+        border: 2px solid #ddd;
+        border-radius: 12px;
+        padding: 8px;
+        transition: all .25s ease;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        position: relative;
+    }
+
+        .lid-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, .1);
         }
 
-            .color-circle.sold-out::after {
-                content: "X";
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                color: red;
-                font-weight: bold;
-                font-size: 20px;
-            }
+        .lid-card.selected {
+            border-color: #000;
+            background: #f8f9fa;
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, .12);
+        }
+
+        .lid-card img {
+            width: 100%;
+            height: 70%;
+            object-fit: contain;
+            margin-bottom: 6px;
+        }
+
+        .lid-card .lid-name {
+            font-size: .78rem;
+            text-align: center;
+            margin-bottom: 3px;
+            word-break: break-word;
+            font-weight: 600;
+        }
+
+        .lid-card .lid-price {
+            font-size: .72rem;
+            text-align: center;
+            color: #666;
+        }
+
+    /* ===========================
+       Front image
+       =========================== */
 
     .front-image-box {
         border: 2px solid #000;
@@ -140,8 +309,8 @@
         overflow: hidden;
         cursor: pointer;
         height: 150px;
-        background-color: #f8f9fa;
-        border-radius: 8px;
+        background: #f8f9fa;
+        border-radius: 12px;
     }
 
         .front-image-box img {
@@ -150,286 +319,221 @@
             object-fit: contain;
         }
 
-    .form-select, .form-control {
-        border-radius: 8px;
-        padding: 10px 15px;
-        border: 1px solid #ced4da;
-    }
-
-    .btn {
-        border-radius: 8px;
-        padding: 10px 15px;
-        font-weight: 500;
-        transition: all 0.3s;
-    }
-
-    .btn-primary {
-        background-color: #007bff;
-        border-color: #007bff;
-    }
-
-        .btn-primary:hover {
-            background-color: #0069d9;
-            border-color: #0062cc;
-        }
-
-    .btn-secondary {
-        background-color: #6c757d;
-        border-color: #6c757d;
-    }
-
-        .btn-secondary:hover {
-            background-color: #5a6268;
-            border-color: #545b62;
-        }
-
-    .lids-container {
-        display: flex;
-        flex-wrap: wrap;
-        margin-bottom: 15px;
-        gap: 10px;
-    }
-
-    .lid-card {
-        flex: 1 0 calc(25% - 10px);
-        min-width: 100px;
-        max-width: 150px;
-        aspect-ratio: 3/4;
-        cursor: pointer;
-        border: 2px solid #ddd;
-        border-radius: 8px;
-        padding: 8px;
-        transition: all .3s;
-        display: flex;
-        flex-direction: column;
-        background-color: white;
-        position: relative;
-    }
-
-        .lid-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-
-        .lid-card.selected {
-            border: 2px solid #000;
-            background-color: #f8f9fa;
-            transform: translateY(-5px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-
-        .lid-card img {
-            width: 100%;
-            height: auto;
-            flex-grow: 1;
-            object-fit: contain;
-            margin-bottom: 5px;
-        }
-
-        .lid-card .lid-name {
-            font-size: 0.8rem;
-            text-align: center;
-            margin-bottom: 3px;
-            word-break: break-word;
-            font-weight: 500;
-        }
-
-        .lid-card .lid-price {
-            font-size: 0.7rem;
-            text-align: center;
-            color: #666;
-        }
-
-    .card {
-        border-radius: 12px;
-        border: none;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-        overflow: hidden;
-    }
-
-    .card-body {
-        padding: 20px;
-    }
-
-    @@media (max-width: 992px) {
-        .lid-card
-
-    {
-        flex: 1 0 calc(33.333% - 10px);
-    }
-
-    .design-image-wrapper {
-        width: 100%;
-        height: 100%;
-    }
-
-    .design-text-overlay {
-        font-size: 20px;
-    }
-
-    }
-    @@media (max-width: 768px) {
-        .design-card-container
-
-    {
-        height: 400px;
-    }
-
-    .lid-card {
-        flex: 1 0 calc(50% - 10px);
-    }
-
-    .front-image-box {
-        display: none;
-    }
-
     .show-front-image-btn {
-        display: block;
-        margin-bottom: 20px;
-    }
-
-    .col-md-9 {
-        order: -1;
-        margin-bottom: 20px;
-    }
-
-    }
-    @@media (max-width: 576px) {
-        .design-card-container
-
-    {
-        height: 250px;
-    }
-
-        .sticky-preview{
-            position: sticky;
-            top: 16px;
-            align-self: flex-start;
-            z-index: 1;
-        }
-    .design-text-overlay {
-        font-size: 16px;
-    }
-
-    .lid-card {
-        flex: 1 0 calc(50% - 10px);
-        min-width: 80px;
-    }
-
-    }
-    @@media (min-width: 769px) {
-        .show-front-image-btn
-
-    {
         display: none;
     }
 
-    }
+    /* ===========================
+       Unavailable / sold out
+       =========================== */
 
-    /* Unavailable / sold-out visuals (kept) */
-    .unavailable {
-        opacity: 0.45 !important;
-        filter: grayscale(60%);
-        position: relative;
-        pointer-events: none;
-    }
-
-        .unavailable::after {
-            content: "X";
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%,-50%);
-            color: #c62828;
-            font-weight: 800;
-            font-size: 22px;
-            text-shadow: 0 0 6px rgba(0,0,0,0.6);
-        }
-
+    .unavailable,
     .sold-out {
-        opacity: 0.6 !important;
-        pointer-events: none;
+        opacity: .45 !important;
+        filter: grayscale(65%);
         position: relative;
+        pointer-events: none;
     }
 
+        .unavailable::after,
         .sold-out::after {
             content: "X";
             position: absolute;
             top: 50%;
             left: 50%;
-            transform: translate(-50%,-50%);
-            color: red;
-            font-weight: 700;
-            font-size: 20px;
+            transform: translate(-50%, -50%);
+            color: #c62828;
+            font-weight: 900;
+            font-size: 22px;
+            text-shadow: 0 0 6px rgba(255, 255, 255, .8);
         }
 
-    /* Arabic */
-    .arabic-text {
-        font-family: 'DecoType-Thuluth-II', sans-serif;
-        direction: rtl;
+    /* ===========================
+       Step lock overlay
+       =========================== */
+
+    .step-locked {
+        position: relative;
+        opacity: .4;
+        filter: blur(1.5px);
+        pointer-events: none;
     }
 
-    @@media (min-width: 768px) {
-        .sticky-preview
-
-    {
-        position: sticky;
-        top: 80px;
-        align-self: flex-start;
-        z-index: 1;
+    .step-locked-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, .5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        z-index: 25;
+        font-weight: 700;
+        padding: 1rem;
+        text-align: center;
+        border-radius: 12px;
     }
 
-    .sticky-preview .card {
-        max-height: calc(100vh - 100px);
-        overflow: hidden;
+    /* ===========================
+       Global spinner
+       =========================== */
+
+    #global-spinner {
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        background: rgba(255, 255, 255, .55);
     }
 
-    .sticky-preview .design-card-container {
-        height: 100%;
-        overflow-y: auto;
-        overflow-x: hidden;
+    /* ===========================
+       Responsive
+       =========================== */
+
+    @@media (max-width: 1199px) {
+        .design-image-wrapper {
+            width: min(48vw, 340px);
+        }
     }
 
+    @@media (max-width: 992px) {
+        .design-card-container {
+            min-height: 520px;
+        }
+
+        .design-image-wrapper {
+            width: min(56vw, 330px);
+        }
+
+        .design-text-overlay {
+            width: 56%;
+            bottom: 10%;
+            font-size: clamp(13px, 2.6vw, 22px);
+        }
     }
 
-    .design-image {
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
+    @@media (max-width: 768px) {
+        .row.w-100.h-100.p-3 {
+            padding: 10px !important;
+        }
+
+        .col-md-9 {
+            order: -1;
+            margin-bottom: 20px;
+        }
+
+        .design-card-container {
+            min-height: 430px;
+            padding: 12px;
+        }
+
+        .design-image-wrapper {
+            width: min(68vw, 300px);
+        }
+
+        .design-text-overlay {
+            width: 56%;
+            bottom: 10%;
+            font-size: clamp(12px, 4vw, 20px);
+        }
+
+        .front-image-box {
+            display: none;
+        }
+
+        .show-front-image-btn {
+            display: block;
+            margin-bottom: 20px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .container-fluid {
+            padding: 0 8px;
+        }
+
+        .card-body {
+            padding: 14px;
+        }
+
+        .design-card-container {
+            min-height: 330px;
+            border-radius: 12px;
+        }
+
+        .design-image-wrapper {
+            width: min(74vw, 245px);
+        }
+
+        .design-text-overlay {
+            width: 58%;
+            bottom: 10%;
+            font-size: clamp(10px, 4.2vw, 17px);
+            line-height: 1.08;
+        }
+
+        .lids-container {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .lid-card {
+            padding: 6px;
+        }
+
+            .lid-card .lid-name {
+                font-size: .72rem;
+            }
+
+            .lid-card .lid-price {
+                font-size: .68rem;
+            }
+    }
+
+    @@media (max-width: 380px) {
+        .design-card-container {
+            min-height: 300px;
+        }
+
+        .design-image-wrapper {
+            width: min(78vw, 220px);
+        }
+
+        .design-text-overlay {
+            bottom: 9.5%;
+            font-size: clamp(9px, 4vw, 15px);
+        }
     }
 
     .availability {
         display: none;
     }
 
-    /* Coming soon styling preserved (omitted for brevity) */
-
-    /* ====== ADDED: Step lock (B3) overlay ====== */
-    .step-locked {
-        position: relative;
-        pointer-events: none;
-        opacity: 0.35;
-        filter: blur(2px);
+    .size-description-card {
+        display: none;
+        background: #f8f9fa;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 13px;
+        color: #333;
+        line-height: 1.55;
     }
 
-    .step-locked-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0,0,0,0.45);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        color: #fff;
-        z-index: 25;
-        font-weight: 700;
-        padding: 1rem;
-        text-align: center;
-    }
+        .size-description-card h5 {
+            margin: 0 0 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #000;
+        }
+
+        .size-description-card ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .size-description-card li {
+            margin-bottom: 4px;
+        }
 </style>
-
 @if (ViewBag.IsComingSoon == true)
 {
     <div class="comingsoon-wrapper">
@@ -456,12 +560,14 @@ else
                         <!-- STEP 1: SIZE -->
                         <div id="size-step" class="mb-4">
                             <h4 class="h6">@(SelectedLanguage == "ar" ? "اختر حجم " : "Select Bottle Size")</h4>
+                         
                             <select id="size-select" class="form-select">
                                 @foreach (var size in sizes)
                                 {
                                     <option value="@size.Id">@(SelectedLanguage == "ar" ? size.NameAr : size.NameEn)</option>
                                 }
                             </select>
+                            <div id="size-description" class="size-description-card mt-3"></div>
                         </div>
 
                         <!-- STEP 2: COLOR (locked initially) -->
@@ -591,9 +697,240 @@ else
         const REGION_ID = @regionId;
         const LANG = '@SelectedLanguage';
         const IMG_BASE = '/File/ColorsImg/';
+   const TEXT_RULES = {
+    1: {
+        large: { one: 24, two: 24, three: 18, bottom: 10.5, width: 58 },
+        small: { one: 24, two: 24, three: 18, bottom: 10.5, width: 60 }
+    },
+    2: {
+        large: { one: 27, two: 22, three: 22, bottom: 10.8, width: 57 },
+        small: { one: 31, two: 22, three: 22, bottom: 10.8, width: 60 }
+    },
+    3: {
+        large: { one: 27, two: 22, three: 22, bottom: 10.8, width: 57 },
+        small: { one: 31, two: 22, three: 22, bottom: 10.8, width: 60 }
+    },
+    4: {
+        large: { one: 27, two: 22, three: 20, bottom: 11.2, width: 55 },
+        small: { one: 27, two: 22, three: 20, bottom: 11.2, width: 58 }
+    },
+    5: {
+        large: { one: 27, two: 22, three: 20, bottom: 11.4, width: 55 },
+        small: { one: 27, two: 22, three: 20, bottom: 11.4, width: 58 }
+    }
+};
+    const SIZE_DESCRIPTIONS = {
+    1: {
+    title: '355 ML Bottle',
+    items: [
+    'Capacity: 355 ML',
+    'Dimensions: Height: 16cm | Diameter: 7cm (fits cupholders)',
+    'Material: Premium BPA-free stainless steel',
+    'Insulation: Keeps drinks cold for 24 hours, hot for 6 hours',
+    'Design: Sleek, lightweight, easy-grip body',
+    'Lid: Leak-proof, spill-resistant cap',
+    'Durability: Double-wall vacuum insulated, dent-resistant',
+    'Care: Hand wash recommended for best results',
+    'Best for: Gym, office, travel, outdoors, daily use'
+    ]
+    },
+    2: {
+    title: '650 ML Bottle',
+    items: [
+    'Capacity: 650 ML',
+    'Dimensions: Height: 26cm | Diameter: 7cm (fits cupholders)',
+    'Material: Premium BPA-free stainless steel',
+    'Insulation: Keeps drinks cold for 24 hours, hot for 6 hours',
+    'Design: Sleek, lightweight, easy-grip body',
+    'Lid: Leak-proof, spill-resistant cap',
+    'Durability: Double-wall vacuum insulated, dent-resistant',
+    'Care: Hand wash recommended for best results',
+    'Best for: Gym, office, travel, outdoors, daily use'
+    ]
+    },
+    3: {
+    title: '740 ML Bottle',
+    items: [
+    'Capacity: 740 ML',
+    'Dimensions: Height: 28cm | Diameter: 7cm (fits cupholders)',
+    'Material: Premium BPA-free stainless steel',
+    'Insulation: Keeps drinks cold for 24 hours, hot for 6 hours',
+    'Design: Sleek, lightweight, easy-grip body',
+    'Lid: Leak-proof, spill-resistant cap',
+    'Durability: Double-wall vacuum insulated, dent-resistant',
+    'Care: Hand wash recommended for best results',
+    'Best for: Gym, office, travel, outdoors, daily use'
+    ]
+    },
+    4: {
+    title: '1 Liter Bottle',
+    items: [
+    'Capacity: 1 Liter',
+    'Dimensions: Height: 26cm | Diameter: 9cm',
+    'Material: Premium BPA-free stainless steel',
+    'Insulation: Keeps drinks cold for 24 hours, hot for 6 hours',
+    'Design: Sleek, lightweight, easy-grip body',
+    'Lid: Leak-proof, spill-resistant cap',
+    'Durability: Double-wall vacuum insulated, dent-resistant',
+    'Care: Hand wash recommended for best results',
+    'Best for: Gym, office, travel, outdoors, daily use'
+    ]
+    },
+    5: {
+    title: '1.2 Liter Bottle',
+    items: [
+    'Capacity: 1.2 Liter',
+    'Dimensions: Height: 28cm | Diameter: 9cm',
+    'Material: Premium BPA-free stainless steel',
+    'Insulation: Keeps drinks cold for 24 hours, hot for 6 hours',
+    'Design: Sleek, lightweight, easy-grip body',
+    'Lid: Leak-proof, spill-resistant cap',
+    'Durability: Double-wall vacuum insulated, dent-resistant',
+    'Care: Hand wash recommended for best results',
+    'Best for: Gym, office, travel, outdoors, daily use'
+    ]
+    }
+    };
+function isSmallScreen() {
+    return window.innerWidth < 992;
+}
+    function updateSizeDescription() {
+    const sizeId = parseInt($('#size-select').val());
+    const desc = SIZE_DESCRIPTIONS[sizeId];
+
+    if (!desc) {
+    $('#size-description').hide().empty();
+    return;
+    }
+
+    const html = `
+    <h5>${desc.title}</h5>
+    <ul>
+    ${desc.items.map(item => `<li>${item}</li>`).join('')}
+    </ul>
+    `;
+
+    $('#size-description').html(html).fadeIn(150);
+    }
+function splitTextForBottle(text) {
+    const clean = text.trim();
+    if (!clean) return [];
+
+    const maxCharsPerLine = currentFont === 'DecoType-Thuluth-II' ? 8 : 9;
+    const words = clean.split(/\s+/);
+    const lines = [];
+    let line = '';
+
+    words.forEach(word => {
+        const testLine = (line + ' ' + word).trim();
+
+        if (testLine.length <= maxCharsPerLine) {
+            line = testLine;
+        } else {
+            if (line) lines.push(line);
+
+            while (word.length > maxCharsPerLine) {
+                lines.push(word.slice(0, maxCharsPerLine));
+                word = word.slice(maxCharsPerLine);
+            }
+
+            line = word;
+        }
+    });
+
+    if (line) lines.push(line);
+
+    return lines.slice(0, 2);
+}
+
+function getBottleTextRule(sizeId, linesCount) {
+    const screenType = isSmallScreen() ? 'small' : 'large';
+
+    const fallback = {
+        one: 24,
+        two: 22,
+        three: 18,
+        bottom: 10.8,
+        width: 58
+    };
+
+    const rule = TEXT_RULES[sizeId]?.[screenType] || fallback;
+
+    return {
+        fontSize: linesCount >= 3 ? rule.three : linesCount === 2 ? rule.two : rule.one,
+        bottom: rule.bottom,
+        width: rule.width
+    };
+}
+
+function getTypingScale(linesCount, textLength) {
+    if (!textLength) return 1;
+    if (linesCount >= 3) return 1.15;
+    if (linesCount === 2) return 1.10;
+    if (textLength >= 9) return 1.07;
+    if (textLength >= 4) return 1.04;
+    return 1;
+}
+
+function updateBottleZoom(linesCount, textLength) {
+    const scale = getTypingScale(linesCount, textLength);
+
+    $('.design-image-wrapper').css({
+        transform: `scale(${scale})`,
+        transformOrigin: 'bottom center'
+    });
+}
+
+function updateDesignText() {
+    const $el = $('#design-text');
+    let text = (currentText || '').trim();
+
+    if (!text) {
+        $el.hide();
+        updateBottleZoom(0, 0);
+        return;
+    }
+
+    if (currentFont === 'Evil Empire') {
+        text = text.toUpperCase();
+    }
+
+    const sizeId = parseInt($('#size-select').val());
+    const lines = splitTextForBottle(text);
+    const finalText = lines.join('\n');
+    const rule = getBottleTextRule(sizeId, lines.length);
+
+    let fontSize = rule.fontSize;
+    let bottom = rule.bottom;
+    let width = rule.width;
+    let lineHeight = lines.length >= 2 ? 1.08 : 1.2;
+
+    if (currentFont === 'DecoType-Thuluth-II') {
+        fontSize *= 1.08;
+        bottom += 0.4;
+        width += 3;
+        lineHeight = lines.length >= 2 ? 1.15 : 1.25;
+    }
+
+    $el
+        .text(finalText)
+        .css({
+            fontFamily: currentFont,
+            fontSize: Math.round(fontSize) + 'px',
+            bottom: bottom + '%',
+            width: width + '%',
+            lineHeight: lineHeight,
+            letterSpacing: currentFont === 'Evil Empire' ? '0.04em' : '0'
+        })
+        .toggleClass('arabic-text', currentFont === 'DecoType-Thuluth-II')
+        .show();
+
+    updateBottleZoom(lines.length, text.replace(/\s/g, '').length);
+}
         const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
             // =====================
     // Language Validation
+
     // =====================
     const ARABIC_REGEX = /^[\u0600-\u06FF\s]+$/;
     const ENGLISH_REGEX = /^[A-Za-z\s]+$/;
@@ -668,68 +1005,90 @@ else
         };
     }
 
-                function updateDesignText() {
-        const $el = $('#design-text');
-        let text = (currentText || '').trim();
+    @* function getResponsiveFontSize(text, hasSecondLine) {
+    const sizeId = parseInt($('#size-select').val());
 
-        if (!text) {
-            $el.hide();
-            return;
-        }
+    const config = TEXT_CONFIG_BY_SIZE[sizeId] || {
+    baseFontSize: 22,
+    minFontSize: 12,
+    bottom: 10.5,
+    width: 58
+    };
 
-        let line1 = '';
-        let line2 = '';
+    const length = (text || '').replace(/\s/g, '').length;
 
-        const spaceIndex = text.indexOf(' ');
-            if (currentFont === 'Evil Empire') {
-        text = text.toUpperCase();
+    let fontSize = config.baseFontSize;
+
+    if (length > 8) fontSize -= 2;
+    if (length > 12) fontSize -= 3;
+    if (length > 16) fontSize -= 3;
+
+    if (hasSecondLine) {
+    fontSize *= 0.78;
     }
 
-        if (spaceIndex !== -1) {
-            // 🔹 MANUAL WRAP (space-based)
-            line1 = text.substring(0, spaceIndex).slice(0, 13);
-            line2 = text.substring(spaceIndex + 1).slice(0, 9);
-        } else {
-            // 🔹 AUTO WRAP (no space)
-            line1 = text.slice(0, 13);
+    fontSize = Math.max(config.minFontSize, fontSize);
 
-            if (text.length > 13) {
-                line2 = text.slice(13, 22); // 13 + 9
-            }
-        }
+    return {
+    fontSize,
+    bottom: config.bottom,
+    width: config.width
+    };
+    } *@
 
-        // Build final text
-        let finalText = line1;
-        if (line2) {
-            finalText += '\n' + line2;
-        }
+    @* function updateDesignText() {
+    const $el = $('#design-text');
+    let text = (currentText || '').trim();
 
-        // Font sizing
-        if (line2) {
-            $el.css({
-                fontSize: '16px',
-                lineHeight: '1.1'
-            });
-        } else {
-            $el.css({
-                fontSize: '22px',
-                lineHeight: '1.3'
-            });
-        }
-
-        // Apply styles
-        $el
-            .text(finalText)
-            .css('font-family', currentFont)
-            .toggleClass('arabic-text', isArabic)
-            .show();
+    if (!text) {
+    $el.hide();
+    return;
     }
 
+    if (currentFont === 'Evil Empire') {
+    text = text.toUpperCase();
+    }
 
+    let line1 = '';
+    let line2 = '';
 
-        function setPlaceOrderEnabled(enabled) {
+    const spaceIndex = text.indexOf(' ');
+
+    if (spaceIndex !== -1) {
+    line1 = text.substring(0, spaceIndex).slice(0, 13);
+    line2 = text.substring(spaceIndex + 1).slice(0, 9);
+    } else {
+    line1 = text.slice(0, 13);
+
+    if (text.length > 13) {
+    line2 = text.slice(13, 22);
+    }
+    }
+
+    let finalText = line1;
+
+    if (line2) {
+    finalText += '\n' + line2;
+    }
+
+    const textStyle = getResponsiveFontSize(text, !!line2);
+
+    $el
+    .text(finalText)
+    .css({
+    fontFamily: currentFont,
+    fontSize: textStyle.fontSize + 'px',
+    bottom: textStyle.bottom + '%',
+    width: textStyle.width + '%',
+    lineHeight: line2 ? '1.08' : '1.25'
+    })
+    .toggleClass('arabic-text', isArabic)
+    .show();
+    } *@
+
+        @* function setPlaceOrderEnabled(enabled) {
             $('#make-order').prop('disabled', !enabled);
-        }
+        } *@
 
         function showGlobalSpinner(show) {
             if (show) $('#global-spinner').show(); else $('#global-spinner').hide();
@@ -762,9 +1121,9 @@ else
             return false;
         }
 
-        function existsTriple(sizeId, colorId, lidId) {
+        @* function existsTriple(sizeId, colorId, lidId) {
             return lookup.stock.hasOwnProperty(`${sizeId}|${colorId}|${lidId}`);
-        }
+        } *@
 
         function isLidAvailable(sizeId, colorId, lidId) {
             return (lookup.stock[`${sizeId}|${colorId}|${lidId}`] || 0) > 0;
@@ -938,30 +1297,39 @@ else
 
         // ---------- Events (staged) ----------
         // Size change
-        $('#size-select').on('change', function () {
-            const sizeId = parseInt($(this).val());
-            if (!lookup) { loadDefaultImage(); setPlaceOrder(false); return; }
+    $('#size-select').on('change', function () {
+    const sizeId = parseInt($(this).val());
 
-            // unlock color, lock lid & custom
-            unlockStep($('#color-step'));
-            lockStep($('#lid-step'), t('اختر اللون أولاً', 'Choose color first'));
-            lockStep($('#custom-step'), t('اختر الغطاء أولاً', 'Choose lid first'));
+    updateSizeDescription();
+    updateDesignText();
 
-            // clear selections
-            $('.color-circle').removeClass('selected');
-            $('.lid-card').removeClass('selected');
+    if (!lookup) {
+    loadDefaultImage();
+    setPlaceOrder(false);
+    return;
+    }
 
-            applyColorsForSize(sizeId);
+    unlockStep($('#color-step'));
+    lockStep($('#lid-step'), t('اختر اللون أولاً', 'Choose color first'));
+    lockStep($('#custom-step'), t('اختر الغطاء أولاً', 'Choose lid first'));
 
-            const autoColor = autoSelectColor(sizeId);
-            if (!autoColor) { loadDefaultImage(); setPlaceOrder(false); return; }
+    $('.color-circle').removeClass('selected');
+    $('.lid-card').removeClass('selected');
 
-            // silent auto-select color
-            const $cInput = $(`input[name="ColorId"][value="${autoColor}"]`);
-            $cInput.prop('checked', true).closest('.color-circle').addClass('selected');
-            $cInput.trigger('change');
-        });
+    applyColorsForSize(sizeId);
 
+    const autoColor = autoSelectColor(sizeId);
+
+    if (!autoColor) {
+    loadDefaultImage();
+    setPlaceOrder(false);
+    return;
+    }
+
+    const $cInput = $(`input[name="ColorId"][value="${autoColor}"]`);
+    $cInput.prop('checked', true).closest('.color-circle').addClass('selected');
+    $cInput.trigger('change');
+    });
         // Color selected (or auto)
         $(document).on('change', 'input[name="ColorId"]', function () {
             const sizeId = parseInt($('#size-select').val());
@@ -997,12 +1365,12 @@ else
             // final check
             checkFinalAvailabilityAndUpdateUI();
         });
-            $('#text-input').on('input', function () {
+        @*     $('#text-input').on('input', function () {
         if (!currentFont) {
             $(this).val('');
             return;
-        }
-    });
+        } *@
+    @* }); *@
 
         // Font & text
                $('#font-select').on('change', function () {
