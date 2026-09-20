@@ -11,6 +11,6 @@ namespace OceanaAura.Application.Features.Invoice.Queries.GetInvoices
     {
         public int InvoiceId { get; set; }
         public int OrderId { get; set; }
-        public DateTime CreateOn { get; set; } 
+        public DateTime CreateOn { get; set; }
     }
 }

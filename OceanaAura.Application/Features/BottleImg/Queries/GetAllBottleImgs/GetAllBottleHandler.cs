@@ -116,7 +116,7 @@ namespace OceanaAura.Application.Features.BottleImg.Queries.GetAllBottleImgs
                 {
                     result.Add(new AvailabilityItemDto
                     {
-                        SizeId =(int) inv.SizeId,
+                        SizeId = (int)inv.SizeId,
                         ColorId = (int)inv.ColorId,
                         LidId = (int)inv.LidId,
                         StockQty = inv.StockQty,

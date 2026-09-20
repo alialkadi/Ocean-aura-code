@@ -30,13 +30,14 @@ namespace OceanaAura.Application.Features.Order.Commands.CreateOrder
         {
             // Map the OrderDto to the Order entity
             var order = _mapper.Map<OceanaAura.Domain.Entities.Order>(request);
-           
+
             order.StatusId = (int)LookUpEnums.OrderStatusCategory.Pending;
 
             // Add the Order to the database
             await _unitOfWork.GenericRepository<OceanaAura.Domain.Entities.Order>().AddAsync(order);
             // Map the cart items from the request
-            var carts = request.carts?.Select(cartDto => {
+            var carts = request.carts?.Select(cartDto =>
+            {
                 var cart = _mapper.Map<Cart>(cartDto);
                 cart.OrderId = order.OrderId;
                 return cart;

@@ -39,7 +39,7 @@ namespace OceanaAura.Web.Controllers
             };
 
             vm.Colors = colors.Select(c => new LookupVM { Id = c.Id, NameEn = c.NameEn, NameAr = c.NameAr, ImageURL = c.Img }).ToList();
-            vm.Sizes = sizes.Select(s => new LookupVM { Id = s.Id, NameEn = s.NameEn, NameAr = s.NameAr, SizeId= s.SizeId }).ToList();
+            vm.Sizes = sizes.Select(s => new LookupVM { Id = s.Id, NameEn = s.NameEn, NameAr = s.NameAr, SizeId = s.SizeId }).ToList();
 
             var lids = await _mediator.Send(new LidsQuery()); // or your existing lids query
             vm.Lids = lids.Select(l => new LookupVM { Id = l.Id, NameEn = l.Name, NameAr = l.Name, ImageURL = l.ProductImages }).ToList();

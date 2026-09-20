@@ -17,7 +17,7 @@ namespace OceanaAura.Application.Features.ContactUs.Queries.GetContactUsWithDeta
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAppLogger<PaginatedContactUsQueryHandler> _appLogger;
 
-        public ContactUsDetailsQueryHandler(IMapper mapper,IUnitOfWork unitOfWork, IAppLogger<PaginatedContactUsQueryHandler> appLogger)
+        public ContactUsDetailsQueryHandler(IMapper mapper, IUnitOfWork unitOfWork, IAppLogger<PaginatedContactUsQueryHandler> appLogger)
         {
             _mapper = mapper;
             _unitOfWork = unitOfWork;

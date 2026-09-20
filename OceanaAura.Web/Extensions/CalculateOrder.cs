@@ -17,12 +17,12 @@ namespace OceanaAura.Web.Extensions
         private readonly IMapper _mapper;
 
         // Constructor injection for IMediator
-        public CalculateOrder(IMediator mediator,IMapper mapper)
+        public CalculateOrder(IMediator mediator, IMapper mapper)
         {
             _mediator = mediator;
             _mapper = mapper;
         }
-        public async Task<OrderSummary> NormalOrderSummaryDetails(OrderDetails orderDetails ,string Region = "Jordan")
+        public async Task<OrderSummary> NormalOrderSummaryDetails(OrderDetails orderDetails, string Region = "Jordan")
         {
 
             // Ensure that Region is not null or empty; if so, default to "Jordan"
@@ -40,7 +40,7 @@ namespace OceanaAura.Web.Extensions
             var CustomizationFees = await _mediator.Send(new CustomizationFeesQuery());
 
             orderSummary.Region = Region;
-           
+
             if (orderDetails.SizeId > 0)
             {
                 if (Region == "Jordan")
@@ -66,17 +66,17 @@ namespace OceanaAura.Web.Extensions
                     orderSummary.deliveryFee = deliveryFee.PriceUAE;
 
                 }
-                
+
                 orderSummary.LidName = lid.Name;
                 orderSummary.SizeNameAr = size.NameAr;
                 orderSummary.SizeNameEn = size.NameEn;
                 decimal taxRate = 0.05M;
                 var subtotal = (orderSummary.ProductPrice + orderSummary.LidPrice) * orderDetails.Quantity;
                 var addingDelivery = subtotal + orderSummary.deliveryFee;
-                
+
                 var total = addingDelivery;
 
-                
+
                 if (orderDetails.IsCustomize)
                 {
 
@@ -91,7 +91,7 @@ namespace OceanaAura.Web.Extensions
                     total *= 1.05M;
                 }
                 orderSummary.SubTotal = subtotal;
-                orderSummary.Total = total ;
+                orderSummary.Total = total;
 
             }
             else
@@ -133,7 +133,7 @@ namespace OceanaAura.Web.Extensions
                 }
                 orderSummary.SubTotal = subtotal;
 
-                orderSummary.Total = total ;
+                orderSummary.Total = total;
 
             }
             orderSummary.Product = _mapper.Map<ProductVM>(product);
@@ -150,7 +150,7 @@ namespace OceanaAura.Web.Extensions
             }
             return orderSummary;
         }
-        public async Task<OrderSummary> SubOrderSummaryDetails(SubOrderDetails  subOrderDetails, string Region = "Jordan")
+        public async Task<OrderSummary> SubOrderSummaryDetails(SubOrderDetails subOrderDetails, string Region = "Jordan")
         {
 
             // Ensure that Region is not null or empty; if so, default to "Jordan"
@@ -166,19 +166,19 @@ namespace OceanaAura.Web.Extensions
             orderSummary.Region = Region;
 
             if (Region == "Jordan")
-                {
-                    orderSummary.ProductPrice = product.PriceJOR ?? 0;
+            {
+                orderSummary.ProductPrice = product.PriceJOR ?? 0;
                 orderSummary.deliveryFee = deliveryFee.PriceJOR;
 
-                }
-                if (Region == "United Arab Emirates")
-                {
-                    orderSummary.ProductPrice = product.PriceUAE ?? 0;
+            }
+            if (Region == "United Arab Emirates")
+            {
+                orderSummary.ProductPrice = product.PriceUAE ?? 0;
                 orderSummary.deliveryFee = deliveryFee.PriceUAE;
 
-                }
+            }
             decimal taxRate = 0.05M;
-            var subtotal = (orderSummary.ProductPrice * subOrderDetails.Quantity) ;
+            var subtotal = (orderSummary.ProductPrice * subOrderDetails.Quantity);
             decimal total = subtotal + orderSummary.deliveryFee; // initialize total first
             orderSummary.SubTotal = subtotal;
             if (Region == "United Arab Emirates")

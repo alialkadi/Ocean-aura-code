@@ -29,7 +29,7 @@ namespace OceanaAura.Persistence.Repositories
         }
         public async Task<List<AdditionalProduct>> GetAllPaymentMethod()
         {
-            return await _appDbContext.additionalProducts.Where(x => x.LookUpId == (int)LookUpEnums.ProductAdditionalCategory.DeliveryFee && !x.IsDeleted).Include(x=>x.AdditionalProducts).AsNoTracking().ToListAsync();
+            return await _appDbContext.additionalProducts.Where(x => x.LookUpId == (int)LookUpEnums.ProductAdditionalCategory.DeliveryFee && !x.IsDeleted).Include(x => x.AdditionalProducts).AsNoTracking().ToListAsync();
 
         }
     }

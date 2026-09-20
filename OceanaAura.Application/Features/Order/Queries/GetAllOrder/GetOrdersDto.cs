@@ -24,7 +24,7 @@ namespace OceanaAura.Application.Features.Order.Queries.GetAllOrder
         public List<CartDto> Carts { get; set; }
 
 
-       
+
 
     }
 }

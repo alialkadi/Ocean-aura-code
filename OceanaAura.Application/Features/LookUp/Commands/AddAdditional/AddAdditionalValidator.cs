@@ -17,7 +17,7 @@ namespace OceanaAura.Application.Features.LookUp.Commands.Additional
     {
         private readonly IUnitOfWork _unitOfWork;
 
-        public AddAdditionalValidator(IUnitOfWork unitOfWork) 
+        public AddAdditionalValidator(IUnitOfWork unitOfWork)
         {
             RuleFor(p => p.NameEn)
                 .NotNull().WithMessage("{PropertyName} is required")

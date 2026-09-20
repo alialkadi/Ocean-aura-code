@@ -17,7 +17,7 @@ namespace OceanaAura.Domain.Enums
             PriceCountry = 4,
             ProductColor = 5,
             ProductSize = 6,
-            ProductAdditional= 7,
+            ProductAdditional = 7,
             OrderStatus = 8,
             ProductCategory = 9,
             MagneticLid = 10
@@ -36,7 +36,7 @@ namespace OceanaAura.Domain.Enums
         public enum LanguageCategory
         {
             En = 300,
-            Ar =301
+            Ar = 301
         }
         public enum PriceCountryCategory
         {
@@ -82,7 +82,7 @@ namespace OceanaAura.Domain.Enums
         public enum OrderStatusCategory
         {
             Pending = 800,
-            InProgress =801,
+            InProgress = 801,
             Completed = 802,
             Cancelled = 803
         }

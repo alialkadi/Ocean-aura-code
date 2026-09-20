@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Features.ProductColor.Commands.AddColor
 {
-    public class AddColorCommand : ColorInfo , IRequest<int>
+    public class AddColorCommand : ColorInfo, IRequest<int>
     {
     }
 }

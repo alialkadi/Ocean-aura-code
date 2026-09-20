@@ -43,7 +43,7 @@ namespace OceanaAura.Application.Features.BottleImg.Queries.filteredBottleImg
 
             // Execute the query and map to DTO
             var filteredImages = await query.ToListAsync(cancellationToken);
-           var BottleImgsDto = _mapper.Map<List<BottleImgDto>>(filteredImages);
+            var BottleImgsDto = _mapper.Map<List<BottleImgDto>>(filteredImages);
             return BottleImgsDto;
         }
     }

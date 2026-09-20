@@ -32,7 +32,7 @@ namespace OceanaAura.Application.Features.LookUp.Queries.GetColorById
             GetProductColorByIdQuery request,
             CancellationToken cancellationToken)
         {
-            if(request == null)
+            if (request == null)
             {
                 return null;
             }

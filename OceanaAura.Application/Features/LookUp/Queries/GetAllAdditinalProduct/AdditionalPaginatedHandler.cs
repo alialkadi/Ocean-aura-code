@@ -32,7 +32,7 @@ namespace OceanaAura.Application.Features.LookUp.Queries.GetAllAdditinalProduct
         {
             var additionalRepository = _unitOfWork.GenericRepository<AdditionalProduct>();
             var query = additionalRepository.Query();
-            query =query.Include(ap => ap.AdditionalProducts);
+            query = query.Include(ap => ap.AdditionalProducts);
             // Apply search filter for email, subject, and date
             if (!string.IsNullOrEmpty(request.SearchValue) || !string.IsNullOrEmpty(request.SearchDate))
             {
@@ -52,7 +52,7 @@ namespace OceanaAura.Application.Features.LookUp.Queries.GetAllAdditinalProduct
                     query = query.Where(c => c.CreatedOn.Date == searchDate.Date);
                 }
             }
-           
+
 
             var totalRecords = await query.CountAsync();  // Use async for counting records
 
@@ -97,7 +97,7 @@ namespace OceanaAura.Application.Features.LookUp.Queries.GetAllAdditinalProduct
 
             // Execute query and map results
             var additionalProducts = await query.ToListAsync(cancellationToken);  // Use async version to avoid blocking
-            foreach(var additional in additionalProducts)
+            foreach (var additional in additionalProducts)
             {
                 additional.AdditionalProducts = await _unitOfWork.lookUpRepository.GetByIdAsync(additional.LookUpId);
             }

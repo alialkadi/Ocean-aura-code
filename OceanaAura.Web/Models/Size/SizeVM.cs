@@ -7,7 +7,7 @@ namespace OceanaAura.Web.Models.Size
 {
     public class SizeVM
     {
-        public int? Id { get; set; } 
+        public int? Id { get; set; }
         public string NameEn { get; set; }
         public string NameAr { get; set; }
         public IFormFile photo { get; set; }
@@ -21,7 +21,7 @@ namespace OceanaAura.Web.Models.Size
     {
         public SizeVMValidator()
         {
-            RuleFor(p=>p.photo)
+            RuleFor(p => p.photo)
                 .NotNull().WithMessage("Image is required.")
                 .Must(HaveValidImageExtension).WithMessage("Invalid file format. Supported formats: .jpg, .jpeg, .png, .gif, .jfif, .svg.")
                 .When(p => string.IsNullOrEmpty(p.ImgUrl)); // Validate only if ImgUrl is not provided

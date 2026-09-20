@@ -168,7 +168,7 @@ namespace OceanaAura.Identity.Services
             }
         }
 
-        public async Task<IdentityResult> 
+        public async Task<IdentityResult>
             ChangePasswordAsync(ChangePasswordRequest changePassword)
         {
             try
@@ -198,7 +198,7 @@ namespace OceanaAura.Identity.Services
             }
             catch (InvalidOperationException ex)
             {
-                throw new InvalidOperationException("Error during password change: ",ex);
+                throw new InvalidOperationException("Error during password change: ", ex);
             }
             catch (Exception ex)
             {
@@ -285,7 +285,7 @@ namespace OceanaAura.Identity.Services
                 {
                     throw new BadHttpRequestException($"An unexpected error occurred while changing the password");
                 }
-                
+
                 return result;
             }
             catch (BadRequestException ex)

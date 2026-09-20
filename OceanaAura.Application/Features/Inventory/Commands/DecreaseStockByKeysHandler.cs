@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Features.Inventory.Commands
 {
-    public record DecreaseStockByKeysCommand(int SizeId, int ColorId, int LidId,int regionId, int Quantity)
+    public record DecreaseStockByKeysCommand(int SizeId, int ColorId, int LidId, int regionId, int Quantity)
       : IRequest<VariantCustmizationStockDto>;
 
     public class DecreaseStockByKeysHandler
@@ -28,7 +28,7 @@ namespace OceanaAura.Application.Features.Inventory.Commands
             if (bottle == null) throw new NotFoundException("No bottle mapping for this (size, color, lid).");
 
             // Ensure inventory row exists (create at 0 if missing)
-            var inv = await _uow.CustomizeInventoryRepository.GetByKeysAsync(r.SizeId, r.ColorId, r.LidId,r.regionId, ct);
+            var inv = await _uow.CustomizeInventoryRepository.GetByKeysAsync(r.SizeId, r.ColorId, r.LidId, r.regionId, ct);
             if (inv == null)
             {
                 inv = await _uow.CustomizeInventoryRepository.UpsertAsync(new OceanaAura.Domain.Entities.CustomizeInventory
@@ -54,7 +54,7 @@ namespace OceanaAura.Application.Features.Inventory.Commands
                 throw new BadRequestException("Not enough stock or variant missing.");
 
             var after = await _uow.CustomizeInventoryRepository.GetByIdAsync(inv.Id, ct);
-            return new VariantCustmizationStockDto(after!.Id,(int) after.SizeId, (int)after.ColorId, (int)after.LidId,(int) after.RegionId, (int)after.BottleId, (int)after.StockQty);
+            return new VariantCustmizationStockDto(after!.Id, (int)after.SizeId, (int)after.ColorId, (int)after.LidId, (int)after.RegionId, (int)after.BottleId, (int)after.StockQty);
         }
     }
 }

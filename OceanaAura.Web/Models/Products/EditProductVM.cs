@@ -34,11 +34,11 @@ namespace OceanaAura.Web.Models.Products
                 .NotNull().WithMessage("{PropertyName} is required.")
                 .MinimumLength(2).WithMessage("{PropertyName} must be at least 2 characters long.")
                 .MaximumLength(30).WithMessage("{PropertyName} can have a maximum of 30 characters.");
-          
+
             RuleFor(p => new { p.Name, p.Id })
             .MustAsync((model, token) => UniqueName(model.Name, model.Id, token))
             .WithMessage("Name already exists!");
-            
+
             RuleFor(p => p.Description)
                 .NotNull().WithMessage("{PropertyName} is required.")
                 .MaximumLength(500).WithMessage("{PropertyName} can have a maximum of 500 characters.");
@@ -81,14 +81,14 @@ namespace OceanaAura.Web.Models.Products
 
         private bool HaveValidImagesExtension(IFormFile file)
         {
-            var validExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".jfif",".svg" };
+            var validExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".jfif", ".svg" };
             var fileExtension = System.IO.Path.GetExtension(file.FileName).ToLower();
             return validExtensions.Contains(fileExtension);
         }
 
-        private async Task<bool> UniqueName(string name,int id, CancellationToken token)
+        private async Task<bool> UniqueName(string name, int id, CancellationToken token)
         {
-            var existingProduct = await _mediator.Send(new UniqueProductQuery(name,id));
+            var existingProduct = await _mediator.Send(new UniqueProductQuery(name, id));
             return existingProduct == null;
         }
     }

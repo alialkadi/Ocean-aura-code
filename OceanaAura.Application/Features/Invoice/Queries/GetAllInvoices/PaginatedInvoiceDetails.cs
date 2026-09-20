@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Features.Invoice.Queries.GetAllInvoices
 {
-    public class PaginatedInvoiceDetails : IRequest<(List<InvoiceDetailsDto>  invoiceDetailsDtos, int TotalRecords)>
+    public class PaginatedInvoiceDetails : IRequest<(List<InvoiceDetailsDto> invoiceDetailsDtos, int TotalRecords)>
     {
         public int Start { get; set; }
         public int Length { get; set; }

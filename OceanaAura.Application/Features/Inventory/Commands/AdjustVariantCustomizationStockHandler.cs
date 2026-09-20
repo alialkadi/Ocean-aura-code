@@ -26,7 +26,7 @@ namespace OceanaAura.Application.Features.Inventory.Commands
             if (affected == 0) throw new BadRequestException("Not enough stock or row missing.");
 
             var after = await _uow.CustomizeInventoryRepository.GetByIdAsync(r.CustomizeInventoryId, ct)!;
-            return new VariantCustmizationStockDto(after.Id,(int) after.SizeId, (int)after.ColorId, (int)after.LidId,(int)after.RegionId, (int)after.BottleId, (int)after.StockQty);
+            return new VariantCustmizationStockDto(after.Id, (int)after.SizeId, (int)after.ColorId, (int)after.LidId, (int)after.RegionId, (int)after.BottleId, (int)after.StockQty);
         }
     }
 }

@@ -29,7 +29,7 @@ namespace OceanaAura.Application.Contracts
 
             decimal subTotal = orderDto.Carts.Sum(cart => (cart.ProductPrice * cart.Quantity));
             decimal TotalLidsPrice = orderDto.Carts.Sum(x => x.LidPrice * x.Quantity);
-            decimal TotalCustomizationPrice = orderDto.Carts.Sum(x => x.CustomizationFees??0);
+            decimal TotalCustomizationPrice = orderDto.Carts.Sum(x => x.CustomizationFees ?? 0);
 
             decimal shipping = 0;
 
@@ -42,16 +42,16 @@ namespace OceanaAura.Application.Contracts
                 shipping = PaymentMethod.FirstOrDefault()?.PriceUAE ?? 0; // Null safety
             }
 
-            decimal subTotalPrice = subTotal  + TotalLidsPrice + TotalCustomizationPrice;
+            decimal subTotalPrice = subTotal + TotalLidsPrice + TotalCustomizationPrice;
             decimal totalPrice = subTotalPrice + shipping;
-            if(orderDto.Region == "United Arab Emirates")
+            if (orderDto.Region == "United Arab Emirates")
             {
-               totalPrice *= 1.05M;
+                totalPrice *= 1.05M;
 
             }
             decimal discount = totalPrice * 0.8M;
             var deliveryRegion = Regions.Find(x => x.LookUpId == orderDto.RegionId)?.NameEn ?? "Unknown Region"; // Null safety
-            
+
             // Determine the currency symbol based on the region
             string currencySymbol = orderDto.Region == "Jordan" ? "JOD" : "AED";
 
@@ -87,7 +87,7 @@ namespace OceanaAura.Application.Contracts
                     SizeId = result.Cart.SizeId,
                     ColorId = result.Cart.ColorId,
                     LidId = result.Cart.LidId,
-                    LidPrice =result.Cart.LidPrice,
+                    LidPrice = result.Cart.LidPrice,
                     LidName = result.Cart.LidName,
                     IsCustomize = result.Cart.IsCustomize,
                     FontFamily = result.Cart.FontFamily,

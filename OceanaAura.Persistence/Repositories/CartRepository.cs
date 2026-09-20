@@ -18,10 +18,10 @@ namespace OceanaAura.Persistence.Repositories
         public CartRepository(OeanaAuraDbContext appDbContext) : base(appDbContext)
         {
             _appDbContext = appDbContext;
-        }  
+        }
         public async Task<Cart> GetCartWithOrderId(int id)
         {
-        return await _appDbContext.Carts.FirstOrDefaultAsync(c => c.OrderId == id); 
+            return await _appDbContext.Carts.FirstOrDefaultAsync(c => c.OrderId == id);
         }
         public async Task<List<Cart>> GetCartsWithOrderId(int orderId)
         {

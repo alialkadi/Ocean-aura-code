@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Features.Product.Queries.GetAllProduct
 {
-    public class PaginatedProductQuery : IRequest<(List<GetProductDto> productDtos , int TotalRecords)>
+    public class PaginatedProductQuery : IRequest<(List<GetProductDto> productDtos, int TotalRecords)>
     {
         public int Start { get; set; }
         public int Length { get; set; }

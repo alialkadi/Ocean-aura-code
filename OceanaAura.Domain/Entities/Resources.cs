@@ -10,7 +10,7 @@ namespace OceanaAura.Domain.Entities
 {
     public class Resources
     {
-        [Key] 
+        [Key]
         public string Key { get; set; }
 
         public string ValueAr { get; set; }

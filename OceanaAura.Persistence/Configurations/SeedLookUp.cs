@@ -182,15 +182,15 @@ namespace OceanaAura.Persistence.Configurations
                 ///////////PriceCountry////////////
                 new LookUpEntity
                 {
-                       LookUpId = (int)LookUpEnums.PriceCountryCategory.JOR,
-                       NameEn = "JOR",
-                       NameAr = "الأردن",
-                       LookupCategoryId = (int)LookUpEnums.CategoryCode.PriceCountry,
-                       CreatedBy = "admin",
-                       IsDeleted = false,
-                       CreatedOn = DateTime.Now,
-                       ModifyBy = null,
-                       ModifyOn = null,
+                    LookUpId = (int)LookUpEnums.PriceCountryCategory.JOR,
+                    NameEn = "JOR",
+                    NameAr = "الأردن",
+                    LookupCategoryId = (int)LookUpEnums.CategoryCode.PriceCountry,
+                    CreatedBy = "admin",
+                    IsDeleted = false,
+                    CreatedOn = DateTime.Now,
+                    ModifyBy = null,
+                    ModifyOn = null,
                 },
                 new LookUpEntity
                 {

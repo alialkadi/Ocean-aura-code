@@ -9,7 +9,7 @@ namespace OceanaAura.Application.Persistence.Inventory
 {
     public interface IProductInventoryRepository
     {
-        Task<ProductVariantInventory?> GetVariantAsync(int bottleId,int lidId ,int colorId, int sizeId, CancellationToken ct = default);
+        Task<ProductVariantInventory?> GetVariantAsync(int bottleId, int lidId, int colorId, int sizeId, CancellationToken ct = default);
         Task<ProductVariantInventory?> GetByIdAsync(int variantId, CancellationToken ct = default);
         Task<List<ProductVariantInventory>> GetByBottleAsync(int bottleId, CancellationToken ct = default);
         Task<List<ProductVariantInventory>> GetAllAsync();

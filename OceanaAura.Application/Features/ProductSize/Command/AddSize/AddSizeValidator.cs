@@ -28,7 +28,7 @@ namespace OceanaAura.Application.Features.ProductSize.Command.AddSize
 
         private async Task<bool> LeaveTypeEnUnique(string name, CancellationToken token)
         {
-            var isExist =  await unitOfWork.productSizeRepository.IsNameEnUnique(name);
+            var isExist = await unitOfWork.productSizeRepository.IsNameEnUnique(name);
             return isExist;
         }
         private async Task<bool> LeaveTypeArUnique(string name, CancellationToken token)

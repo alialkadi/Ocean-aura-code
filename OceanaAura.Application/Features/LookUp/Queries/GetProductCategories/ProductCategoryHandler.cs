@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Features.LookUp.Queries.GetProductCategories
 {
-    public class ProductCategoryHandler : IRequestHandler<PaginatedProductCategoriesQuery, (List<ProductCategoriesDto>  productCategories, int TotalRecords)>
+    public class ProductCategoryHandler : IRequestHandler<PaginatedProductCategoriesQuery, (List<ProductCategoriesDto> productCategories, int TotalRecords)>
     {
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;

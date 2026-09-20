@@ -39,7 +39,7 @@ namespace OceanaAura.Application.Features.Product.Queries.GetProductDetails
                                 .FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken); // Fetch the product by its Id
 
             var ProductDetailsDto = _mapper.Map<ProductDetailsDto>(product);
-           
+
             _appLogger.LogInformation("Leave type has been retrieved successfully.");
             //reyurn data
             return ProductDetailsDto;

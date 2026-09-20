@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Features.BottleImg.Queries.GetAllBottleImg
 {
-    public class PaginatedBottleImg: IRequest<(List<GetBottleImg> getBottleImgs, int TotalRecords)>
+    public class PaginatedBottleImg : IRequest<(List<GetBottleImg> getBottleImgs, int TotalRecords)>
     {
         public int Start { get; set; }
         public int Length { get; set; }

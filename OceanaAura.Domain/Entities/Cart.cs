@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Domain.Entities
 {
-    public class Cart 
+    public class Cart
     {
         [Key]
         public int CartId { get; set; }

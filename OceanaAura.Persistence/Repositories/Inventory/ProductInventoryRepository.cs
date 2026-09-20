@@ -21,10 +21,10 @@ namespace OceanaAura.Persistence.Repositories.Inventory
                 .AsNoTracking()
                 .ToListAsync(ct);
         }
-        
+
         public async Task<ProductVariantInventory?> GetVariantAsync(int bottleId, int lidId, int colorId, int sizeId, CancellationToken ct = default)
             => await _db.ProductVariantInventories
-                        .FirstOrDefaultAsync(x => x.BottleId == bottleId && x.ColorId == colorId && x.SizeId == sizeId && x.LidId == lidId &&!x.IsDeleted , ct);
+                        .FirstOrDefaultAsync(x => x.BottleId == bottleId && x.ColorId == colorId && x.SizeId == sizeId && x.LidId == lidId && !x.IsDeleted, ct);
 
         public async Task<ProductVariantInventory?> GetByIdAsync(int variantId, CancellationToken ct = default)
             => await _db.ProductVariantInventories.FirstOrDefaultAsync(x => x.Id == variantId && !x.IsDeleted, ct);
@@ -81,7 +81,7 @@ namespace OceanaAura.Persistence.Repositories.Inventory
         {
             var all = _db.ProductVariantInventories.ToListAsync();
             return all;
-                
+
         }
     }
 }

@@ -46,7 +46,7 @@ namespace OceanaAura.Persistence.Repositories
 
         public async Task<ProductSize> GetProductSizeAsync(int sizeId)
         {
-            return await _appDbContext.productSizes.Include(i=>i.Size).FirstAsync(x => x.Id == sizeId);
+            return await _appDbContext.productSizes.Include(i => i.Size).FirstAsync(x => x.Id == sizeId);
         }
 
     }

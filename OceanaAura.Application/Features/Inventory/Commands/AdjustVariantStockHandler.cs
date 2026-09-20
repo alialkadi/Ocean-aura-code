@@ -26,7 +26,7 @@ namespace OceanaAura.Application.Features.Inventory.Commands
             if (affected == 0) throw new BadRequestException("Not enough stock or variant missing.");
 
             var after = await _uow.ProductInventoryRepository.GetByIdAsync(r.VariantId, ct);
-            return new VariantStockDto(after!.Id, after.BottleId,after.LidId, after.ColorId, after.SizeId, after.StockQty);
+            return new VariantStockDto(after!.Id, after.BottleId, after.LidId, after.ColorId, after.SizeId, after.StockQty);
         }
     }
 }

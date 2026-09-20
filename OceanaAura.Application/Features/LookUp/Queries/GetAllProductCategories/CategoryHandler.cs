@@ -21,13 +21,13 @@ namespace OceanaAura.Application.Features.LookUp.Queries.GetAllProductCategories
             IAppLogger<CategoryHandler> logger)
         {
             this._mapper = mapper;
-           _unitOfWork = unitOfWork;
+            _unitOfWork = unitOfWork;
             this._logger = logger;
         }
-    public  async Task<List<CategoryDto>> Handle(CategoriesQuery request, CancellationToken cancellationToken)
+        public async Task<List<CategoryDto>> Handle(CategoriesQuery request, CancellationToken cancellationToken)
         {
             // Query the database
-            var categories =await _unitOfWork.lookUpRepository.GetAllProductsCategory();
+            var categories = await _unitOfWork.lookUpRepository.GetAllProductsCategory();
 
             // convert data objects to DTO objects
             var data = _mapper.Map<List<CategoryDto>>(categories);

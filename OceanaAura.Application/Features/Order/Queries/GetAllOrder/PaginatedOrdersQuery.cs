@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Features.Order.Queries.GetAllOrder
 {
-    public class PaginatedOrdersQuery : IRequest<(List<GetOrdersDto>  getOrdersDtos, int TotalRecords)>
+    public class PaginatedOrdersQuery : IRequest<(List<GetOrdersDto> getOrdersDtos, int TotalRecords)>
     {
         public int Start { get; set; }
         public int Length { get; set; }

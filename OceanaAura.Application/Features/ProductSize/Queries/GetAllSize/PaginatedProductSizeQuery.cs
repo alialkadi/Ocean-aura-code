@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Features.ProductSize.Queries.GetAllSize
 {
-    public  class PaginatedProductSizeQuery : IRequest<(List<ProductSizeDto> productSizeDtos, int TotalRecords)>
+    public class PaginatedProductSizeQuery : IRequest<(List<ProductSizeDto> productSizeDtos, int TotalRecords)>
     {
         public int Start { get; set; }
         public int Length { get; set; }

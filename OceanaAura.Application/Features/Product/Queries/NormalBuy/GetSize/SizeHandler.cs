@@ -13,24 +13,24 @@ namespace OceanaAura.Application.Features.Product.Queries.NormalBuy.GetSize
 {
     public class SizeHandler : IRequestHandler<SizeQuery, List<SizeDto>>
     {
-     private readonly IMapper _mapper;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IAppLogger<SizeHandler> _appLogger;
+        private readonly IMapper _mapper;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IAppLogger<SizeHandler> _appLogger;
 
-    public SizeHandler(IMapper mapper, IUnitOfWork unitOfWork, IAppLogger<SizeHandler> appLogger)
-    {
-        _mapper = mapper;
-        _unitOfWork = unitOfWork;
-        _appLogger = appLogger;
-    }
+        public SizeHandler(IMapper mapper, IUnitOfWork unitOfWork, IAppLogger<SizeHandler> appLogger)
+        {
+            _mapper = mapper;
+            _unitOfWork = unitOfWork;
+            _appLogger = appLogger;
+        }
 
-    public async Task<List<SizeDto>> Handle(SizeQuery request, CancellationToken cancellationToken)
-    {
-        // Query the database
-        var sizes = await _unitOfWork.productSizeRepository.GetAllProductSizesAsync();
-        // convert data objects to DTO objects
-        var data = _mapper.Map<List<SizeDto>>(sizes);
-        return data;
+        public async Task<List<SizeDto>> Handle(SizeQuery request, CancellationToken cancellationToken)
+        {
+            // Query the database
+            var sizes = await _unitOfWork.productSizeRepository.GetAllProductSizesAsync();
+            // convert data objects to DTO objects
+            var data = _mapper.Map<List<SizeDto>>(sizes);
+            return data;
+        }
     }
-}
 }

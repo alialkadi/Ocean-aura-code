@@ -19,7 +19,7 @@ namespace OceanaAura.Persistence.Repositories
 
         public UnitOfWork(OeanaAuraDbContext oeanaAuraDbContext, UserIdentityDbContext userIdentityDbContext)
         {
-           _oeanaAuraDbContext = oeanaAuraDbContext;
+            _oeanaAuraDbContext = oeanaAuraDbContext;
             _userIdentityDbContext = userIdentityDbContext;
         }
         public async Task<bool> CompleteSaveIdentityAsync()
@@ -38,7 +38,7 @@ namespace OceanaAura.Persistence.Repositories
         public IProductSizeRepository productSizeRepository => new ProductSizeRepository(_oeanaAuraDbContext);
         public ILookUpRepository lookUpRepository => new LookUpRepository(_oeanaAuraDbContext);
 
-        public IProductRepository productRepository =>  new ProductRepository(_oeanaAuraDbContext);
+        public IProductRepository productRepository => new ProductRepository(_oeanaAuraDbContext);
         public ICartRepository cartRepository => new CartRepository(_oeanaAuraDbContext);
         public IProductInventoryRepository ProductInventoryRepository => new ProductInventoryRepository(_oeanaAuraDbContext);
 
@@ -46,8 +46,8 @@ namespace OceanaAura.Persistence.Repositories
 
         public IFeedbackRepository feedbackRepository => new FeedbackRepository(_oeanaAuraDbContext);
 
-        public IBottleImgRepository bottleImgRepository =>  new BottleImgRepository(_oeanaAuraDbContext);
-        public IOptionInventoryRepository OptionInventoryRepository =>  new OptionInventoryRepository(_oeanaAuraDbContext);
-        public ICustomizeInventoryRepository CustomizeInventoryRepository =>  new CustomizeInventoryRepository(_oeanaAuraDbContext);
+        public IBottleImgRepository bottleImgRepository => new BottleImgRepository(_oeanaAuraDbContext);
+        public IOptionInventoryRepository OptionInventoryRepository => new OptionInventoryRepository(_oeanaAuraDbContext);
+        public ICustomizeInventoryRepository CustomizeInventoryRepository => new CustomizeInventoryRepository(_oeanaAuraDbContext);
     }
 }

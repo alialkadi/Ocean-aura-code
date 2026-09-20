@@ -25,7 +25,7 @@ namespace OceanaAura.Persistence.Repositories
 
         public async Task<List<Domain.Entities.Image>> GetImgsByForeignIdAsync(int id)
         {
-            return await _appDbContext.Images.Where(x=>x.ProductId==id).ToListAsync();
+            return await _appDbContext.Images.Where(x => x.ProductId == id).ToListAsync();
         }
 
         public async Task<Product> GetProductByName(string name)
@@ -36,9 +36,9 @@ namespace OceanaAura.Persistence.Repositories
         {
             return await _appDbContext.products.Where(x => x.Id != id).FirstOrDefaultAsync(x => x.Name == name);
         }
-       public async Task<List<Product>> GetAllProducts()
+        public async Task<List<Product>> GetAllProducts()
         {
-            return await _appDbContext.products.Include(x=>x.ProductImages).ToListAsync();
+            return await _appDbContext.products.Include(x => x.ProductImages).ToListAsync();
 
         }
 

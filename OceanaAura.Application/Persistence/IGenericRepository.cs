@@ -15,7 +15,7 @@ namespace OceanaAura.Application.Persistence
 
         Task<IEnumerable<T>> GetAllAsync();
         Task AddAsync(T entity);
-        Task AddRangeAsync(List<T> entities); 
+        Task AddRangeAsync(List<T> entities);
         void Remove(T entity);
         void ReomveRange(List<T> entities);
         void Update(T entity);

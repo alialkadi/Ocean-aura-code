@@ -30,7 +30,7 @@ namespace OceanaAura.Persistence.AppDbContext
         public DbSet<Cart> Carts { get; set; }
         public DbSet<Invoice> invoices { get; set; }
         public DbSet<Feedback> feedbacks { get; set; }
-        public DbSet<BottleImg>  bottleImgs { get; set; }
+        public DbSet<BottleImg> bottleImgs { get; set; }
         public DbSet<OptionInventory> OptionInventories { get; set; }
         public DbSet<ProductVariantInventory> ProductVariantInventories { get; set; } = default!;
         public DbSet<CustomizeInventory> CustomizeInventories => Set<CustomizeInventory>();
@@ -41,6 +41,21 @@ namespace OceanaAura.Persistence.AppDbContext
             base.OnModelCreating(builder);
             builder.ApplyConfigurationsFromAssembly(typeof(OeanaAuraDbContext).Assembly);
             SeedLookUp.Seed(builder);
+            // Match the decimal(18,2) columns already present in the migrations.
+            builder.Entity<Product>().Property(x => x.PriceJOR).HasColumnType("decimal(18,2)");
+            builder.Entity<Product>().Property(x => x.PriceUAE).HasColumnType("decimal(18,2)");
+            builder.Entity<Product>().Property(x => x.PriceUSD).HasColumnType("decimal(18,2)");
+            builder.Entity<ProductSize>().Property(x => x.PriceJOR).HasColumnType("decimal(18,2)");
+            builder.Entity<ProductSize>().Property(x => x.PriceUAE).HasColumnType("decimal(18,2)");
+            builder.Entity<ProductSize>().Property(x => x.PriceUSD).HasColumnType("decimal(18,2)");
+            builder.Entity<AdditionalProduct>().Property(x => x.PriceJOR).HasColumnType("decimal(18,2)");
+            builder.Entity<AdditionalProduct>().Property(x => x.PriceUAE).HasColumnType("decimal(18,2)");
+            builder.Entity<AdditionalProduct>().Property(x => x.PriceUSD).HasColumnType("decimal(18,2)");
+            builder.Entity<Cart>().Property(x => x.CustomizationFees).HasColumnType("decimal(18,2)");
+            builder.Entity<Cart>().Property(x => x.LidPrice).HasColumnType("decimal(18,2)");
+            builder.Entity<Cart>().Property(x => x.ProductPrice).HasColumnType("decimal(18,2)");
+            builder.Entity<Cart>().Property(x => x.Shipping).HasColumnType("decimal(18,2)");
+            builder.Entity<Cart>().Property(x => x.TotalPrice).HasColumnType("decimal(18,2)");
             builder.Entity<Cart>().HasKey(x => x.CartId);
             builder.Entity<Cart>().HasOne(tc => tc.Order)
               .WithMany(t => t.carts)

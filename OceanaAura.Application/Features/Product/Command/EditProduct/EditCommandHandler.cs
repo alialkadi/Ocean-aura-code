@@ -53,7 +53,8 @@ namespace OceanaAura.Application.Features.Product.Command.EditProduct
                 product.CategoryId = request.CategoryId;
                 product.Category = await _unitOfWork.lookUpRepository.GetByIdAsync(product.CategoryId);
             }
-            if (request.ImageUrls != null) {
+            if (request.ImageUrls != null)
+            {
                 var images = request.ImageUrls?.Select(url => new Domain.Entities.Image
                 {
                     ImageUrl = url, // Assign the image URL

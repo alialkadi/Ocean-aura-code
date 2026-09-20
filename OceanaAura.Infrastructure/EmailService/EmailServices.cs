@@ -74,7 +74,7 @@ namespace EcommerceOnion.Application.Services
         {
             var smtpClient = new SmtpClient(_emailSettings.Host)
             {
-                Port = _emailSettings.Port, 
+                Port = _emailSettings.Port,
                 Credentials = new NetworkCredential(_emailSettings.Email, _emailSettings.Password),
                 EnableSsl = _emailSettings.EnableSsl,
             };
@@ -91,12 +91,12 @@ namespace EcommerceOnion.Application.Services
 
             // Add PDF attachments
             foreach (var attachment in emailMessage.Attachments)
-                {
-                    var stream = new MemoryStream(attachment.Content);
-                    var mailAttachment = new Attachment(stream, attachment.FileName, attachment.ContentType);
-                    mailMessage.Attachments.Add(mailAttachment);
-                }
-            
+            {
+                var stream = new MemoryStream(attachment.Content);
+                var mailAttachment = new Attachment(stream, attachment.FileName, attachment.ContentType);
+                mailMessage.Attachments.Add(mailAttachment);
+            }
+
             smtpClient.Send(mailMessage);
         }
         public void SendOTP(EmailMessage emailMessage)

@@ -17,6 +17,7 @@
 mono_crash.*
 
 # Build results
+**/App_Data/DataProtectionKeys/
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/
@@ -362,4 +363,4 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 
-OceanaAura.Web\wwwroot\File
+/OceanaAura.Web/wwwroot/File/

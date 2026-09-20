@@ -8,7 +8,7 @@ namespace OceanaAura.Application.Models.Product
 {
     public class ProductsCategory
     {
-        public string NameEn {  get; set; }
+        public string NameEn { get; set; }
         public string NameAr { get; set; }
     }
 }

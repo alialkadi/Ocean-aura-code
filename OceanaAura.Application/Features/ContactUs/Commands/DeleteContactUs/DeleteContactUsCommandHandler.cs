@@ -33,7 +33,7 @@ namespace OceanaAura.Application.Features.ContactUs.Commands.DeleteContactUs
                 throw new NotFoundException("Invalid to Delete Contact Us Message,Contact Us is Not Found!");
             }
             // add to database
-             _unitOfWork.GenericRepository<Domain.Entities.ContactUs>().Remove(ConatctUs);
+            _unitOfWork.GenericRepository<Domain.Entities.ContactUs>().Remove(ConatctUs);
             await _unitOfWork.CompleteSaveAppDbAsync();
             //return record Id
             return Unit.Value;

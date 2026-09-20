@@ -21,7 +21,7 @@ namespace OceanaAura.Domain.Entities
         [Required] public int? BottleId { get; set; } // FK -> BottleImg.Id
 
         [Range(0, int.MaxValue)]
-        public int ?StockQty { get; set; }
+        public int? StockQty { get; set; }
 
         [Timestamp] public byte[]? RowVersion { get; set; }
     }

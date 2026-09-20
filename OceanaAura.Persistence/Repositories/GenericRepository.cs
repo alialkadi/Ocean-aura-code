@@ -45,7 +45,7 @@ namespace OceanaAura.Persistence.Repositories
         }
         public IQueryable<T> Query()
         {
-            return _dbSet.AsNoTracking(); 
+            return _dbSet.AsNoTracking();
         }
 
         public async Task<int> CountAsync(IQueryable<T> query)

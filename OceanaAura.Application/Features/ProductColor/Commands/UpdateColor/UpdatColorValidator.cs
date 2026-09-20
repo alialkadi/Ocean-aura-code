@@ -46,14 +46,14 @@ namespace OceanaAura.Application.Features.ProductColor.Commands.UpdateColor
             var imageExtensionsPattern = @"\.(jpg|jpeg|png|gif|bmp|tiff|webp|svg|jfif)$";
             return Regex.IsMatch(url.ToLower(), imageExtensionsPattern, RegexOptions.IgnoreCase);
         }
-        private async Task<bool> EnUnique(string name,int id, CancellationToken token)
+        private async Task<bool> EnUnique(string name, int id, CancellationToken token)
         {
-            var isExist = await _unitOfWork.productColorRepository.IsNameEnUnique(name,id);
+            var isExist = await _unitOfWork.productColorRepository.IsNameEnUnique(name, id);
             return isExist;
         }
         private async Task<bool> ArUnique(string name, int id, CancellationToken token)
         {
-            var isExist = await _unitOfWork.productColorRepository.IsNameArUnique(name,id);
+            var isExist = await _unitOfWork.productColorRepository.IsNameArUnique(name, id);
             return isExist;
         }
     }

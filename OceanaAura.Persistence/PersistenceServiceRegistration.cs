@@ -44,7 +44,7 @@ namespace OceanaAura.Persistence
             services.AddScoped<ILookUpRepository, LookUpRepository>();
 
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-         
+
             return services;
         }
     }

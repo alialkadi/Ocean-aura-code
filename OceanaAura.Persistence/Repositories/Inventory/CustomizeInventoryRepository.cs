@@ -34,7 +34,7 @@ namespace OceanaAura.Persistence.Repositories.Inventory
 
         public async Task<CustomizeInventory> UpsertAsync(CustomizeInventory entity, CancellationToken ct = default)
         {
-            var existing = await GetByKeysAsync((int)entity.SizeId, (int)entity.ColorId, (int)entity.LidId,(int)entity.RegionId, ct);
+            var existing = await GetByKeysAsync((int)entity.SizeId, (int)entity.ColorId, (int)entity.LidId, (int)entity.RegionId, ct);
             if (existing == null)
             {
                 _db.CustomizeInventories.Add(entity);
@@ -129,6 +129,6 @@ namespace OceanaAura.Persistence.Repositories.Inventory
             // after retries, surface concurrency to caller
             throw new DbUpdateConcurrencyException("Failed to adjust stock due to concurrent updates.");
         }
-    
+
     }
 }

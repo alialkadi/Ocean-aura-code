@@ -27,7 +27,7 @@ namespace OceanaAura.Application.Features.Order.Queries.GetOrders
             this._logger = logger;
         }
 
-        public async  Task<List<GetOrdersDto>> Handle(OrdersQuery request, CancellationToken cancellationToken)
+        public async Task<List<GetOrdersDto>> Handle(OrdersQuery request, CancellationToken cancellationToken)
         {
             // Query the database
             var orders = await _unitOfWork.GenericRepository<OceanaAura.Domain.Entities.Order>().GetAllAsync();

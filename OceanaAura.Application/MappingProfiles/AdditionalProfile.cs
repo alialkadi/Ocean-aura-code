@@ -12,8 +12,9 @@ namespace OceanaAura.Application.MappingProfiles
 {
     public class AdditionalProfile : Profile
     {
-        public AdditionalProfile() {
-        CreateMap<AddAdditionalCommad,AdditionalProduct>().ReverseMap();
+        public AdditionalProfile()
+        {
+            CreateMap<AddAdditionalCommad, AdditionalProduct>().ReverseMap();
 
             CreateMap<AdditionalProduct, AdditionalDto>()
            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))

@@ -9,7 +9,7 @@ namespace OceanaAura.Application.Persistence
 {
     public interface IBottleImgRepository : IGenericRepository<BottleImg>
     {
-        Task<BottleImg> GetFilteredBottleImgAsync(int sizeId,int lidId, int colorId);
+        Task<BottleImg> GetFilteredBottleImgAsync(int sizeId, int lidId, int colorId);
         Task<BottleImg?> GetFilteredBottleImgPreviewAsync(
         int? sizeId, int? lidId, int? colorId, CancellationToken ct = default);
     }

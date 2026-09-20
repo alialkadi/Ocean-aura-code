@@ -27,7 +27,7 @@ namespace OceanaAura.Application.Features.Product.Command.AddProduct
         {
 
             // Create Image entities from the provided URLs
-            var images = request.ImageUrls?.Select(url => new Domain.Entities.Image 
+            var images = request.ImageUrls?.Select(url => new Domain.Entities.Image
             {
                 ImageUrl = url, // Assign the image URL
                 // Optionally, you can assign other properties like AltText here if needed
@@ -37,7 +37,7 @@ namespace OceanaAura.Application.Features.Product.Command.AddProduct
             var product = _mapper.Map<Domain.Entities.ProductsEntities.Product>(request);
 
             product.CategoryId = request.CategoryId;
-            if(product.CategoryId == (int)LookUpEnums.ProductCategory.Lids)
+            if (product.CategoryId == (int)LookUpEnums.ProductCategory.Lids)
             {
                 product.IsHide = true;
             }

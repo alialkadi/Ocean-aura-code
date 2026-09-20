@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace OceanaAura.Application.Features.Invoice.Commands.AddInvoice
 {
     public class InvoiceDetails
-    {       
+    {
         //Customer Details
         public int InvoiceId { get; set; }
         public int OrderId { get; set; }

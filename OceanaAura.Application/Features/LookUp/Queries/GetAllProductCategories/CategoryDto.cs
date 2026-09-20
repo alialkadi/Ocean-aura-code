@@ -8,7 +8,7 @@ namespace OceanaAura.Application.Features.LookUp.Queries.GetAllProductCategories
 {
     public class CategoryDto
     {
-        public int Id { get; set; } 
+        public int Id { get; set; }
         public string NameEn { get; set; }
         public string NameAr { get; set; }
     }

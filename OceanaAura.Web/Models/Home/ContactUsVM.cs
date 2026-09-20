@@ -46,7 +46,7 @@ namespace OceanaAura.Web.Models.Home
             if (string.IsNullOrEmpty(message)) return true;
 
             var regex = new Regex(@"<.*?>|javascript:", RegexOptions.IgnoreCase);
-            return !regex.IsMatch(message); 
+            return !regex.IsMatch(message);
         }
     }
 }

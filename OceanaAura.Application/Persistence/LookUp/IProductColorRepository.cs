@@ -14,7 +14,7 @@ namespace OceanaAura.Application.Persistence.LookUp
         Task<List<LookUpEntity>> GetALLColors();
         Task<bool> IsNameEnUnique(string Name);
         Task<bool> IsNameArUnique(string Name);
-        Task<bool> IsNameEnUnique(string Name,int id );
+        Task<bool> IsNameEnUnique(string Name, int id);
         Task<bool> IsNameArUnique(string Name, int id);
     }
 }

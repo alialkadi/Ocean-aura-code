@@ -21,7 +21,7 @@ namespace OceanaAura.Persistence.Repositories
 
         public async Task<List<Feedback>> GetVisibilityFeedback()
         {
-           return await _appDbContext.feedbacks.Where(x=>x.IsShow == true).AsNoTracking().ToListAsync();
+            return await _appDbContext.feedbacks.Where(x => x.IsShow == true).AsNoTracking().ToListAsync();
         }
     }
 }

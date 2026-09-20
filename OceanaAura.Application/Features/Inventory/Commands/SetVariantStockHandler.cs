@@ -30,12 +30,12 @@ public class SetVariantStockHandler : IRequestHandler<SetVariantStockCommand, Va
         //var isLid = await _uow.lookUpRepository.ExistsInCategoryAsync(
         //    r.LidId, LookUpEnums.CategoryCode.MagneticLid);
 
-        if (!isColor || !isSize )
+        if (!isColor || !isSize)
             throw new BadRequestException("Invalid ColorId, SizeId, or LidId.");
 
         // 🔑 Upsert by the full key: (BottleId, ColorId, SizeId, LidId)
         var existing = await _uow.ProductInventoryRepository
-            .GetVariantAsync(r.BottleId, r.LidId ,r.ColorId, r.SizeId, ct);
+            .GetVariantAsync(r.BottleId, r.LidId, r.ColorId, r.SizeId, ct);
 
         if (existing == null)
         {

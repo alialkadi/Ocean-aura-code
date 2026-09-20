@@ -18,7 +18,7 @@ namespace OceanaAura.Persistence.Repositories
         {
             _appDbContext = appDbContext;
         }
-       public async Task<List<LookUpEntity>> GetAllProductsCategory()
+        public async Task<List<LookUpEntity>> GetAllProductsCategory()
         {
             return await _appDbContext.lookups.Where(x => x.LookupCategoryId == (int)LookUpEnums.CategoryCode.ProductCategory && !x.IsDeleted).AsNoTracking().ToListAsync();
 
@@ -26,7 +26,7 @@ namespace OceanaAura.Persistence.Repositories
 
         public IQueryable<LookUpEntity> GetProductsCategory()
         {
-            return  _appDbContext.lookups.Where(x=>x.LookupCategoryId == (int)LookUpEnums.CategoryCode.ProductCategory && !x.IsDeleted).AsNoTracking().AsQueryable();
+            return _appDbContext.lookups.Where(x => x.LookupCategoryId == (int)LookUpEnums.CategoryCode.ProductCategory && !x.IsDeleted).AsNoTracking().AsQueryable();
         }
         public IQueryable<LookUpEntity> GetAdditinalProducts()
         {

@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Persistence
 {
-    public interface IUnitOfWork 
+    public interface IUnitOfWork
     {
         IGenericRepository<TEntity> GenericRepository<TEntity>() where TEntity : class;
         IProductColorRepository productColorRepository { get; }
@@ -18,7 +18,7 @@ namespace OceanaAura.Application.Persistence
         IFeedbackRepository feedbackRepository { get; }
         IBottleImgRepository bottleImgRepository { get; }
         ICartRepository cartRepository { get; }
-        IAdditionalProductsRepository  additionalProductsRepository{ get; }
+        IAdditionalProductsRepository additionalProductsRepository { get; }
         Task<bool> CompleteSaveIdentityAsync();
         Task<bool> CompleteSaveAppDbAsync();
         IProductInventoryRepository ProductInventoryRepository { get; }

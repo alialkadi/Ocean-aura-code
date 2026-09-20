@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Features.Product.Queries.GetProductByName
 {
-    public class ProductHandler : IRequestHandler<ProductQuery,ProductDto>
+    public class ProductHandler : IRequestHandler<ProductQuery, ProductDto>
     {
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;

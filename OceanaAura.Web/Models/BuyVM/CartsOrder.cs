@@ -4,7 +4,7 @@ namespace OceanaAura.Web.Models.BuyVM
 {
     public class CartsOrder
     {
-        
+
         [Required(ErrorMessage = "Region is required.")]
         public int RegionId { get; set; }
 

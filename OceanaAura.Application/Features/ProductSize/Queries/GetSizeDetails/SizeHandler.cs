@@ -33,13 +33,13 @@ namespace OceanaAura.Application.Features.ProductSize.Queries.GetSizeDetails
                 Id = ProductSizeRepository.Id,
                 NameAr = ProductSizeRepository.Size.NameAr,
                 NameEn = ProductSizeRepository.Size.NameEn,
-                PriceJor= ProductSizeRepository.PriceJOR,
+                PriceJor = ProductSizeRepository.PriceJOR,
                 PriceUae = ProductSizeRepository.PriceUAE,
                 PriceUsd = ProductSizeRepository.PriceUSD
-                
+
             };
             var ProductSizeDto = _mapper.Map<SizeDetailsDto>(ProductSizeRepository);
-            
+
             _appLogger.LogInformation("Size is been retrieved successfully.");
             //reyurn data
             return proddto;

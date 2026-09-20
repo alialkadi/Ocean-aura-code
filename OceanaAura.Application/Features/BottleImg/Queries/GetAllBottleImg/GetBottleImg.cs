@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Features.BottleImg.Queries.GetAllBottleImg
 {
-    public class GetBottleImg 
+    public class GetBottleImg
     {
         public int Id { get; set; }
         public string ImgUrlFront { get; set; }

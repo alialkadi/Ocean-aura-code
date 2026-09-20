@@ -40,6 +40,6 @@ namespace OceanaAura.Application.Features.Order.Commands.UpdateOrder
             return order.OrderId;
         }
 
-        
+
     }
 }

@@ -15,6 +15,6 @@ namespace OceanaAura.Application.Features.Inventory.Queries
     public record GetAvailableQtyQuery(int ColorId, int SizeId, int RegionId)
         : IRequest<CheckStockResult>;
 
-    
+
 
 }

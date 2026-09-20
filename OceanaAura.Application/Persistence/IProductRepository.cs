@@ -9,7 +9,8 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Persistence
 {
-    public interface IProductRepository : IGenericRepository<Product> {
+    public interface IProductRepository : IGenericRepository<Product>
+    {
         Task<Product> GetProductByName(string name);
         Task<Product> GetProduct(string name, int id);
 

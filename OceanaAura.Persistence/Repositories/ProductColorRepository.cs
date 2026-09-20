@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Persistence.Repositories
 {
-    public class ProductColorRepository : GenericRepository<LookUpEntity>,IProductColorRepository
+    public class ProductColorRepository : GenericRepository<LookUpEntity>, IProductColorRepository
     {
         private readonly OeanaAuraDbContext _appDbContext;
         public ProductColorRepository(OeanaAuraDbContext appDbContext) : base(appDbContext)
@@ -23,19 +23,19 @@ namespace OceanaAura.Persistence.Repositories
         {
             var result = await _appDbContext.lookups.AnyAsync(p => p.NameAr == Name && p.LookupCategoryId == (int)LookUpEnums.CategoryCode.ProductColor);
             return !result;
-           }
+        }
 
         public async Task<bool> IsNameEnUnique(string Name)
         {
             var result = await _appDbContext.lookups.AnyAsync(p => p.NameEn == Name && p.LookupCategoryId == (int)LookUpEnums.CategoryCode.ProductColor);
-            return !result; 
+            return !result;
         }
-            IQueryable<LookUpEntity> IProductColorRepository.GetAllColor()
+        IQueryable<LookUpEntity> IProductColorRepository.GetAllColor()
         {
             return _appDbContext.lookups.Where(x => x.LookupCategoryId == (int)LookUpEnums.CategoryCode.ProductColor && !x.IsDeleted)
                 .AsQueryable().AsNoTracking();
         }
-        public async Task<bool> IsNameArUnique(string Name,int id)
+        public async Task<bool> IsNameArUnique(string Name, int id)
         {
             var result = await _appDbContext.lookups.AnyAsync(p => p.NameAr == Name && p.LookupCategoryId == (int)LookUpEnums.CategoryCode.ProductColor && p.LookUpId != id);
             return !result;

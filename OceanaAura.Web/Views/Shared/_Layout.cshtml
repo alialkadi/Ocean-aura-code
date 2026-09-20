@@ -1,10 +1,12 @@
-﻿@using OceanaAura.Web.Models.BuyVM
+@using OceanaAura.Web.Models.BuyVM
 @{
-    var CartSummaryList = ViewBag.CartSummaryList as List<OceanaAura.Web.Models.BuyVM.OrderSummary>;
+    var CartSummaryList = ViewBag.CartSummaryList as List<OceanaAura.Web.Models.BuyVM.OrderSummary> ?? new List<OrderSummary>();
     var SelectedLanguage = ViewBag.SelectedLanguage; // Get the selected language
     var SelectedRegion = ViewBag.SelectedRegionPage; // Get the selected region
+    var Regions = ViewBag.Regions as List<RegionVM> ?? new List<RegionVM>();
     var Products = ViewBag.Products as List<OceanaAura.Web.Models.Products.ProductVMHome>;
     var product = Products?.FirstOrDefault();
+    var ShouldShowRegionModal = string.IsNullOrEmpty(Context.Session.GetString("SelectedRegionPage"));
 }
 
 <!DOCTYPE html>
@@ -190,7 +192,153 @@
 
 
 </head>
-<body class="homepage">
+<body class="homepage@(ShouldShowRegionModal ? " modal-open" : "")">
+    <script>
+        let regionRequestPending = false;
+
+        async function setSelectedRegion(selectedRegion) {
+            if (regionRequestPending) return;
+
+            const spinner = document.getElementById('loadingSpinner');
+            const errorMessage = document.getElementById('regionErrorMessage');
+            const regionOptions = document.querySelectorAll('[data-region-option]');
+
+            regionRequestPending = true;
+            if (spinner) spinner.style.display = 'block';
+            if (errorMessage) {
+                errorMessage.style.display = 'none';
+                errorMessage.textContent = '';
+            }
+            regionOptions.forEach((option) => {
+                option.style.pointerEvents = 'none';
+                option.setAttribute('aria-disabled', 'true');
+            });
+
+            try {
+                const body = new URLSearchParams({ selectedRegion });
+                const response = await fetch('@Url.Action("SetSelectedRegion", "Home")', {
+                    method: 'POST',
+                    body,
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Failed to set region.');
+                }
+
+                window.location.reload();
+            } catch (exception) {
+                regionRequestPending = false;
+                if (spinner) spinner.style.display = 'none';
+                regionOptions.forEach((option) => {
+                    option.style.pointerEvents = '';
+                    option.removeAttribute('aria-disabled');
+                });
+
+                const message = exception instanceof Error
+                    ? exception.message
+                    : 'Unable to set the region. Please try again.';
+
+                if (errorMessage) {
+                    errorMessage.textContent = message;
+                    errorMessage.style.display = 'block';
+                } else if (window.Swal) {
+                    Swal.fire({ title: 'Error', text: message, icon: 'error' });
+                } else {
+                    alert(message);
+                }
+            }
+        }
+    </script>
+    @if (ShouldShowRegionModal)
+    {
+        <div class="modal fade show"
+             id="regionSelectionModal"
+             tabindex="-1"
+             aria-labelledby="regionSelectionModalLabel"
+             aria-modal="true"
+             role="dialog"
+             data-bs-backdrop="static"
+             data-bs-keyboard="false"
+             style="display: block;">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="regionSelectionModalLabel">
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>اختر منطقتك</span>
+                            }
+                            else
+                            {
+                                <span>Select Your Region</span>
+                            }
+                        </h5>
+                    </div>
+                    <div class="modal-body">
+                        <p>
+                            @if (SelectedLanguage == "ar")
+                            {
+                                <span>من فضلك اختر منطقتك لتجربة أفضل.</span>
+                            }
+                            else
+                            {
+                                <span>Please select your region for a better experience.</span>
+                            }
+                        </p>
+                        <ul class="list-unstyled">
+                            @foreach (var region in Regions)
+                            {
+                                <li class="mb-2" style="cursor: pointer;">
+                                    <a class="d-flex align-items-center text-dark"
+                                       data-region-option
+                                       data-region="@region.NameEn"
+                                       onclick="setSelectedRegion(this.dataset.region)">
+                                        @if (region.NameEn == "Jordan")
+                                        {
+                                            <img src="~/File/Images/Flag_of_Jordan.svg"
+                                                 alt="Jordan"
+                                                 width="20"
+                                                 height="15"
+                                                 class="me-2" />
+                                        }
+                                        else if (region.NameEn == "United Arab Emirates")
+                                        {
+                                            <img src="~/File/Images/Flag_of_the_United_Arab_Emirates.svg"
+                                                 alt="United Arab Emirates"
+                                                 width="20"
+                                                 height="15"
+                                                 class="me-2" />
+                                        }
+                                        else
+                                        {
+                                            <i class="fa-solid fa-earth-americas me-2" aria-hidden="true"></i>
+                                        }
+                                        <span>@(SelectedLanguage == "ar" ? region.NameAr : region.NameEn)</span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                        <div id="regionErrorMessage"
+                             class="text-danger text-center mt-2"
+                             role="alert"
+                             style="display: none;"></div>
+                        <div id="loadingSpinner" class="text-center" style="display: none;">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-backdrop fade show"></div>
+    }
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
         <!-- SVG symbols here -->
         <defs>
@@ -364,7 +512,7 @@
 
                         <!-- Cart Button -->
                         <li class="me-2 mb-2 mb-lg-0 d-lg-none list-unstyled p-0 m-0" style="font-size:12px">
-                            <a href="index.html" class="text-uppercase text-white" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart">
+                            <a href="#offcanvasCart" class="text-uppercase text-white" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart">
                                 @if (SelectedLanguage == "ar")
                                 {
                                     <span>السلة</span>
@@ -429,7 +577,7 @@
                                     </a>
                                     <ul class="dropdown-menu list-unstyled bg-dark" aria-labelledby="dropdownShop">
                                         <li>
-                                            <a asp-action="Buy" asp-route-id="@product.Id" asp-controller="Home" class="dropdown-item text-white">
+                                            <a asp-action="@(product == null ? "Store" : "Buy")" asp-route-id="@product?.Id" asp-controller="Home" class="dropdown-item text-white">
                                                 @if (SelectedLanguage == "ar")
                                                 {
                                                     <span>منتجات المتجر</span>
@@ -510,7 +658,9 @@
                                             foreach (var region in ViewBag.Regions as List<RegionVM>)
                                             {
                                                 <li style="cursor: pointer">
-                                                    <a class="dropdown-item d-flex align-items-center text-white" onclick="setSelectedRegion('@region.NameEn')">
+                                                    <a class="dropdown-item d-flex align-items-center text-white"
+                                                       data-region="@region.NameEn"
+                                                       onclick="setSelectedRegion(this.dataset.region)">
                                                         @if (region.NameEn == "Jordan")
                                                         {
                                                             <img src="~/File/Images/Flag_of_Jordan.svg" alt="Jordan" style="width: 20px; height: 15px;" class="me-2"> <span>JOR</span>
@@ -528,7 +678,7 @@
 
                                 <!-- Cart Button -->
                                 <li class="me-2 mb-2 mb-lg-0  d-lg-none">
-                                    <a href="index.html" class="text-uppercase text-white" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart">
+                                    <a href="#offcanvasCart" class="text-uppercase text-white" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart">
                                         @if (SelectedLanguage == "ar")
                                         {
                                             <span>السلة</span>
@@ -577,7 +727,7 @@
                             </a>
                         </li>
                         <li class="nav-item me-2 mb-2 mb-lg-0">
-                            <a asp-action="Buy" asp-route-id="@product.Id" asp-controller="Home" class="nav-link text-white">
+                            <a asp-action="@(product == null ? "Store" : "Buy")" asp-route-id="@product?.Id" asp-controller="Home" class="nav-link text-white">
                                 @if (SelectedLanguage == "ar")
                                 {
                                     <span>منتجات المتجر</span>
@@ -660,7 +810,9 @@
                                     foreach (var region in ViewBag.Regions as List<RegionVM>)
                                     {
                                         <li style="cursor: pointer">
-                                            <a class="dropdown-item d-flex align-items-center text-white" onclick="setSelectedRegion('@region.NameEn')">
+                                            <a class="dropdown-item d-flex align-items-center text-white"
+                                               data-region="@region.NameEn"
+                                               onclick="setSelectedRegion(this.dataset.region)">
                                                 @if (region.NameEn == "Jordan")
                                                 {
                                                     <img src="~/File/Images/Flag_of_Jordan.svg" alt="Jordan" style="width: 20px; height: 15px;" class="me-2"> <span>JOR</span>
@@ -678,7 +830,7 @@
 
                         <!-- Cart Button -->
                         <li class="me-2 mb-2 mb-lg-0">
-                            <a href="index.html" class="text-uppercase text-white" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart">
+                            <a href="#offcanvasCart" class="text-uppercase text-white" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart">
                                 @if (SelectedLanguage == "ar")
                                 {
                                     <span>السلة</span>
@@ -1014,7 +1166,7 @@
                         <div class="social-links">
                             <ul class="list-unstyled d-flex flex-wrap gap-3">
                                 <li>
-                                    <a href="https://www.instagram.com/oaforce" target="_blank" class="text-secondary">
+                                    <a href="https://www.instagram.com/oceanaaura/" target="_blank" class="text-secondary">
                                         <svg width="60" height="60" viewBox="0 0 24 24">
                                             <use xlink:href="#instagram"></use>
                                         </svg>
@@ -1053,70 +1205,6 @@
             </div>
         </div>
     </footer>
-    <!-- Region Selection Popup Modal -->
-    <!-- Region Selection Popup Modal -->
-    <div class="modal fade" id="regionSelectionModal" tabindex="-1" aria-labelledby="regionSelectionModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="regionSelectionModalLabel">
-                        @if (SelectedLanguage == "ar")
-                        {
-                            <span>اختر منطقتك</span>
-                        }
-                        else
-                        {
-                            <span>Select Your Region</span>
-                        }
-                    </h5>
-                    <!-- إزالة زر الإغلاق (X) -->
-                    <!-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> -->
-                </div>
-                <div class="modal-body">
-                    <p>
-                        @if (SelectedLanguage == "ar")
-                        {
-                            <span>من فضلك اختر منطقتك لتجربة أفضل.</span>
-                        }
-                        else
-                        {
-                            <span>Please select your region for a better experience.</span>
-                        }
-                    </p>
-                    <ul class="list-unstyled">
-                        @if (ViewBag.Regions != null)
-                        {
-                            foreach (var region in ViewBag.Regions as List<RegionVM>)
-                            {
-                                <li style="cursor: pointer" class="mb-2">
-                                    <a class="d-flex align-items-center text-dark" onclick="setSelectedRegion('@region.NameEn')">
-                                        @if (region.NameEn == "Jordan")
-                                        {
-                                            <img src="~/File/Images/Flag_of_Jordan.svg" alt="Jordan" style="width: 20px; height: 15px;" class="me-2"> <span>Jordan (JOR)</span>
-                                        }
-                                        @if (region.NameEn == "United Arab Emirates")
-                                        {
-                                            <img src="~/File/Images/Flag_of_the_United_Arab_Emirates.svg" alt="UAE" style="width: 20px; height: 15px;" class="me-2"> <span>United Arab Emirates (UAE)</span>
-                                        }
-                                    </a>
-                                </li>
-                            }
-                        }
-                    </ul>
-                    <!-- Error message area -->
-                    <div id="regionErrorMessage" class="text-danger text-center mt-2" style="display:none;">
-                    </div>
-
-                    <!-- Spinner/Loading Indicator -->
-                    <div id="loadingSpinner" class="text-center" style="display: none;">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
     <button id="go-up-btn" class="text-center fw-bold d-flex justify-content-center align-items-center h1" title="Go to top">↑</button>
 
     <!-- Scripts -->
@@ -1127,7 +1215,7 @@
 <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js" defer></script>
 <script src="~/js/HomeJs/js/script.min.js" defer></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
     <script>
         function setSelectedLanguage(selectedLanguage) {
             $.ajax({
@@ -1144,38 +1232,6 @@
                 }
             });
         }
-
-        function setSelectedRegion(selectedRegion) {
-    $('#loadingSpinner').show();
-    $('#regionErrorMessage').hide().text('');
-
-    $.ajax({
-        url: '@Url.Action("SetSelectedRegion", "Home")',
-        type: 'POST',
-        data: { selectedRegion },
-        success: function (response) {
-            $('#loadingSpinner').hide();
-
-            if (response.success) {
-                const modalEl = document.getElementById('regionSelectionModal');
-                const modal = bootstrap.Modal.getInstance(modalEl);
-                modal?.hide();
-
-                location.reload();
-            } else {
-                $('#regionErrorMessage')
-                    .text(response.message || 'Failed to set region.')
-                    .show();
-            }
-        },
-        error: function (xhr) {
-            $('#loadingSpinner').hide();
-            let msg = 'Network error';
-            if (xhr.status === 500) msg = 'Server error';
-            $('#regionErrorMessage').text(msg).show();
-        }
-    });
-}
 
         function removeFromCart(orderNumber) {
             Swal.fire({
@@ -1226,23 +1282,6 @@
                 }
             });
         }
-    </script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            // Check if the region has already been selected
-            const isRegionSelected = sessionStorage.getItem("regionSelected");
-
-            if (!isRegionSelected) {
-                // Show the region selection modal
-                const regionModal = new bootstrap.Modal(document.getElementById('regionSelectionModal'));
-                regionModal.show();
-
-                // Set a flag in session storage to indicate the region has been selected
-                sessionStorage.setItem("regionSelected", "true");
-            }
-        });
-
-            
     </script>
     <script>
         window.onscroll = function () {

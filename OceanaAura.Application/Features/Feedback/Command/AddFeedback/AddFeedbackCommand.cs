@@ -13,6 +13,6 @@ namespace OceanaAura.Application.Features.Feedback.Command.AddFeedback
         public int ProductId { get; set; }
         public string Content { get; set; }
         public string Email { get; set; }
-        public int Rating { get; set; } 
+        public int Rating { get; set; }
     }
 }

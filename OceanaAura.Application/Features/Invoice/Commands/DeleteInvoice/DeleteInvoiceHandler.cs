@@ -33,7 +33,7 @@ namespace OceanaAura.Application.Features.Invoice.Commands.DeleteInvoice
                 _appLogger.LogWarning("Validation errors in Delete request {0} - {1}", nameof(Invoice), request.Id);
                 throw new NotFoundException("Invalid to Delete Invoice and Order,Product order is Not Found!");
             }
-            
+
             // add to database            
             var cart = await _unitOfWork.cartRepository.GetCartWithOrderId(Invoice.OrderId);
             var order = await _unitOfWork.GenericRepository<OceanaAura.Domain.Entities.Order>().GetByIdAsync(Invoice.OrderId);

@@ -8,5 +8,5 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Features.Product.Queries.GetAllProduct
 {
-    public record GetAllProducts: IRequest<List<GetProductDto>>;
+    public record GetAllProducts : IRequest<List<GetProductDto>>;
 }

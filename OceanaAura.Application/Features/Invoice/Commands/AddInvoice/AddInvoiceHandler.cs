@@ -138,7 +138,7 @@ namespace OceanaAura.Application.Features.Invoice.Commands.AddInvoice
             await _unitOfWork.CompleteSaveAppDbAsync();
             var InvoiceDetails = await _calculateOrder.InvoiceResult(ordersDto);
             InvoiceDetails.CreateOn = Invoice.CreateOn.ToString("dd/MM/yyyy hh:mm tt");
-             var emailBody = await _viewRenderService.RenderToStringAsync("_OrderEmail", InvoiceDetails);
+            var emailBody = await _viewRenderService.RenderToStringAsync("_OrderEmail", InvoiceDetails);
             var emailBodyAdmin = await _viewRenderService.RenderToStringAsync("_OrderEmailAdmin", InvoiceDetails);
 
             // Convert HTML to PDF using PuppeteerSharp
@@ -178,11 +178,27 @@ namespace OceanaAura.Application.Features.Invoice.Commands.AddInvoice
 
                 //}
             };
-            _emailService.SendEmail(emailMessage);
-            _emailService.SendEmail(emailMessageAdmin);
+            SendInvoiceEmail(emailMessage, Invoice.InvoiceId, "customer");
+            SendInvoiceEmail(emailMessageAdmin, Invoice.InvoiceId, "admin");
             return Invoice.InvoiceId;
         }
-      
+
+        private void SendInvoiceEmail(EmailMessage message, int invoiceId, string recipientType)
+        {
+            try
+            {
+                _emailService.SendEmail(message);
+            }
+            catch (SmtpException exception)
+            {
+                // The order and invoice are already saved. Do not invite a duplicate order
+                // by reporting checkout failure for an email transport failure.
+                _appLogger.LogWarning(
+                    "Invoice {InvoiceId} was saved, but its {RecipientType} email failed. Manual resend required. SMTP status: {StatusCode}. Error: {Error}",
+                    invoiceId, recipientType, exception.StatusCode, exception.Message);
+            }
+        }
+
         private async Task<byte[]> ConvertHtmlToPdfAsync(string htmlContent)
         {
             // Download the Chromium browser if not already installed

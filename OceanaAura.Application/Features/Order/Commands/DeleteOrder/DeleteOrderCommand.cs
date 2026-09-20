@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Features.Order.Commands.DeleteOrder
 {
-    public class DeleteOrderCommand:IRequest<Unit>
+    public class DeleteOrderCommand : IRequest<Unit>
     {
         public int Id { get; set; }
     }

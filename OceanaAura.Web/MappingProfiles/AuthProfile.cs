@@ -38,7 +38,8 @@ namespace OceanaAura.Web.MappingProfiles
 {
     public class AuthProfile : Profile
     {
-        public AuthProfile() {
+        public AuthProfile()
+        {
             CreateMap<LoginVM, LoginRequest>().ReverseMap();
             CreateMap<ForgetPasswordVM, ForgetPasswordRequest>().ReverseMap();
             CreateMap<ResetPasswordVM, ResetPasswordRequest>().ReverseMap();
@@ -46,10 +47,10 @@ namespace OceanaAura.Web.MappingProfiles
             CreateMap<UpdateInfo, UpdateInfoRequest>().ReverseMap();
             CreateMap<ChangePasswordVM, ChangeNewPassowrd>().ReverseMap();
             CreateMap<AddContactUsCommand, ContactUsVM>().ReverseMap();
-            CreateMap<AddColorCommand,ColorVM>().ReverseMap();
+            CreateMap<AddColorCommand, ColorVM>().ReverseMap();
             CreateMap<AddSizeCommand, SizeVM>().ReverseMap();
-            CreateMap<CategoryVM,CategoryDto>().ReverseMap();
-            CreateMap<ProductVM,AddProductCommand>().ReverseMap();
+            CreateMap<CategoryVM, CategoryDto>().ReverseMap();
+            CreateMap<ProductVM, AddProductCommand>().ReverseMap();
             CreateMap<EditProductVM, EditProductCommand>().ReverseMap();
             CreateMap<ProductDetailsDto, EditProductVM>()
               .ForMember(dest => dest.ImageUrls, opt => opt.MapFrom(src => src.ProductImages.Select(img => img.ImageUrl).ToList()))
@@ -63,7 +64,7 @@ namespace OceanaAura.Web.MappingProfiles
                 .ReverseMap();
 
 
-            CreateMap<SizeVM,SizeDto>().ReverseMap();
+            CreateMap<SizeVM, SizeDto>().ReverseMap();
             CreateMap<ColorVM, ColorDto>()
                            .ForMember(dest => dest.Img, opt => opt.MapFrom(src => src.ImageURL))
                            .ReverseMap();

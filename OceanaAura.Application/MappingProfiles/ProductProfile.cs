@@ -21,12 +21,13 @@ namespace OceanaAura.Application.MappingProfiles
 {
     public class ProductProfile : Profile
     {
-       public ProductProfile() { 
+        public ProductProfile()
+        {
 
-        CreateMap<AddProductCommand,Product>().ReverseMap();
-        CreateMap<EditProductCommand, Product>().ReverseMap();
+            CreateMap<AddProductCommand, Product>().ReverseMap();
+            CreateMap<EditProductCommand, Product>().ReverseMap();
 
-            CreateMap<ProductDto,Product>().ReverseMap();
+            CreateMap<ProductDto, Product>().ReverseMap();
             CreateMap<Product, ProductDetailsDto>()
                .ForMember(dest => dest.ProductImages, opt => opt.MapFrom(src => src.ProductImages))
                .ForMember(dest => dest.ImageUrls, opt => opt.MapFrom(src => src.ProductImages.Select(img => img.ImageUrl).ToList()))
@@ -40,11 +41,11 @@ namespace OceanaAura.Application.MappingProfiles
              .ForMember(dest => dest.ImageUrls, opt => opt.MapFrom(src => src.ProductImages.Select(img => img.ImageUrl).ToList()))
              .ForMember(dest => dest.CreatedOn, opt => opt.MapFrom(src => src.CreatedOn.ToString("yyyy-MM-dd HH:mm"))) // Format date
              .ForMember(dest => dest.ModifyOn, opt => opt.MapFrom(src => src.ModifyOn.HasValue ? src.ModifyOn.Value.ToString("yyyy-MM-dd HH:mm") : "N/A")) // Format date
-             
+
              .ReverseMap();
             CreateMap<UniqueProductDto, Product>().ReverseMap();
-            CreateMap<Product,ProductHomeDto>()
-             
+            CreateMap<Product, ProductHomeDto>()
+
             .ForMember(dest => dest.ImgUrl, opt => opt.MapFrom(src => src.ProductImages.Select(img => img.ImageUrl).ToList()))
                 .ReverseMap();
             CreateMap<Feedback, FeedbackDto>()

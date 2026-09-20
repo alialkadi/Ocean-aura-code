@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
@@ -80,26 +80,59 @@ namespace OceanaAura.Web.Controllers
             return selectedLanguage;
         }
 
-        private string GetSelectedRegionFromSession()
+        [HttpPost]
+        public async Task<IActionResult> SetSelectedRegion(string? selectedRegion)
         {
-            var selectedRegion = HttpContext.Session.GetString("SelectedRegionPage");
-            if (string.IsNullOrEmpty(selectedRegion))
+            if (string.IsNullOrWhiteSpace(selectedRegion))
             {
-                selectedRegion = "Jordan"; // Default to "Jordan" if not set
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Please select a supported region."
+                });
             }
-            return selectedRegion;
+
+            var regions = await GetRegionsAsync();
+            var region = regions.FirstOrDefault(x =>
+                string.Equals(x.NameEn, selectedRegion, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(x.NameAr, selectedRegion, StringComparison.OrdinalIgnoreCase));
+
+            if (region == null)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Please select a supported region."
+                });
+            }
+
+            HttpContext.Session.SetString("SelectedRegionPage", region.NameEn);
+            HttpContext.Session.SetInt32("SelectedRegionId", region.Id);
+            return Json(new { success = true }); // Respond with success for the AJAX request
         }
 
-        [HttpPost]
-        public IActionResult SetSelectedRegion(string selectedRegion)
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
         {
-            HttpContext.Session.SetString("SelectedRegionPage", selectedRegion);
-            return Json(new { success = true }); // Respond with success for the AJAX request
+            return View(new ErrorViewModel
+            {
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            });
+        }
+
+        [Route("/404")]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult PageNotFound()
+        {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            ViewBag.SelectedLanguage = GetSelectedLanguageFromSession();
+            return View("NotFound");
         }
 
         private async Task<List<RegionVM>> GetRegionsAsync()
         {
-            if (!_cache.TryGetValue("Regions", out List<RegionVM> regions))
+            const string cacheKey = "Regions:ViewModels";
+            if (!_cache.TryGetValue(cacheKey, out List<RegionVM>? regions) || regions == null)
             {
                 var regionsData = await _mediator.Send(new RegionQuery());
                 regions = _mapper.Map<List<RegionVM>>(regionsData);
@@ -107,9 +140,42 @@ namespace OceanaAura.Web.Controllers
                 var cacheOptions = new MemoryCacheEntryOptions()
                     .SetAbsoluteExpiration(TimeSpan.FromHours(1)); // Set a suitable expiration time for your cache
 
-                _cache.Set("Regions", regions, cacheOptions);
+                _cache.Set(cacheKey, regions, cacheOptions);
             }
             return regions;
+        }
+
+        private async Task<RegionVM?> GetSelectedRegionAsync()
+        {
+            var regions = await GetRegionsAsync();
+            if (regions.Count == 0)
+            {
+                return null;
+            }
+
+            var selectedRegionId = HttpContext.Session.GetInt32("SelectedRegionId");
+            var selectedRegionName = HttpContext.Session.GetString("SelectedRegionPage");
+            var selectedRegion = selectedRegionId.HasValue
+                ? regions.FirstOrDefault(x => x.Id == selectedRegionId.Value)
+                : null;
+
+            selectedRegion ??= regions.FirstOrDefault(x =>
+                string.Equals(x.NameEn, selectedRegionName, StringComparison.OrdinalIgnoreCase));
+
+            if (selectedRegion != null)
+            {
+                HttpContext.Session.SetString("SelectedRegionPage", selectedRegion.NameEn);
+                HttpContext.Session.SetInt32("SelectedRegionId", selectedRegion.Id);
+                return selectedRegion;
+            }
+
+            if (!string.IsNullOrWhiteSpace(selectedRegionName) || selectedRegionId.HasValue)
+            {
+                HttpContext.Session.Remove("SelectedRegionPage");
+                HttpContext.Session.Remove("SelectedRegionId");
+            }
+
+            return regions.First();
         }
 
         [HttpPost]
@@ -127,7 +193,13 @@ namespace OceanaAura.Web.Controllers
         {
             var VisibilityFeedback = await _mediator.Send(new GetIsShowFeedbackQuery());
             var VisibilityFeedbackVM = _mapper.Map<List<VisibilityFeedbackVM>>(VisibilityFeedback);
-            ViewBag.SelectedRegionPage = GetSelectedRegionFromSession(); // Set the selected region in ViewBag
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "No regions are available.");
+            }
+
+            ViewBag.SelectedRegionPage = selectedRegion.NameEn;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
 
             var categories = await _mediator.Send(new CategoriesQuery());
@@ -150,7 +222,7 @@ namespace OceanaAura.Web.Controllers
             ViewBag.ProductCategory = categoriesVM;
             ViewBag.VisibilityFeedback = VisibilityFeedbackVM;
 
-            ViewBag.CartSummaryList = GetCartSummaryFromSession(GetSelectedRegionFromSession());
+            ViewBag.CartSummaryList = GetCartSummaryFromSession(selectedRegion.NameEn);
 
             return View();
         }
@@ -166,9 +238,14 @@ namespace OceanaAura.Web.Controllers
             var regionsVM = _mapper.Map<List<RegionVM>>(regions);
             ViewBag.Regions = regionsVM;
 
-            ViewBag.CartSummaryList = GetCartSummaryFromSession(GetSelectedRegionFromSession());
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "No regions are available.");
+            }
 
-            ViewBag.SelectedRegionPage = GetSelectedRegionFromSession(); // Set the selected region in ViewBag
+            ViewBag.CartSummaryList = GetCartSummaryFromSession(selectedRegion.NameEn);
+            ViewBag.SelectedRegionPage = selectedRegion.NameEn;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
 
             return View();
@@ -177,11 +254,22 @@ namespace OceanaAura.Web.Controllers
         [HttpPost]
         public async Task<IActionResult> ContactUs(ContactUsVM contactUsVM)
         {
+            var products = await _mediator.Send(new ProductQuery());
+            ViewBag.Products = _mapper.Map<List<ProductVMHome>>(products.Where(x => !x.IsHide).ToList());
+
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "No regions are available.");
+            }
+
+            ViewBag.CartSummaryList = GetCartSummaryFromSession(selectedRegion.NameEn);
+
             var regions = await _mediator.Send(new RegionQuery());
             var regionsVM = _mapper.Map<List<RegionVM>>(regions);
             ViewBag.Regions = regionsVM;
 
-            ViewBag.SelectedRegionPage = GetSelectedRegionFromSession(); // Set the selected region in ViewBag
+            ViewBag.SelectedRegionPage = selectedRegion.NameEn;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
 
             if (ModelState.IsValid)
@@ -205,20 +293,23 @@ namespace OceanaAura.Web.Controllers
 
         public async Task<IActionResult> Store()
         {
-
             var products = await _mediator.Send(new ProductQuery());
             products = products.Where(x => !x.IsHide).ToList();
 
             var productsVM = _mapper.Map<List<ProductVMHome>>(products);
 
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "No regions are available.");
+            }
+
             ViewBag.Products = productsVM;
-            ViewBag.SelectedRegionPage = GetSelectedRegionFromSession(); // Set the selected region in ViewBag
+            ViewBag.SelectedRegionPage = selectedRegion.NameEn;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
 
-            var regions = await _mediator.Send(new RegionQuery());
-            var regionsVM = _mapper.Map<List<RegionVM>>(regions);
-            ViewBag.Regions = regionsVM;
-            ViewBag.CartSummaryList = GetCartSummaryFromSession(GetSelectedRegionFromSession());
+            ViewBag.Regions = await GetRegionsAsync();
+            ViewBag.CartSummaryList = GetCartSummaryFromSession(selectedRegion.NameEn);
 
             return View();
         }
@@ -262,6 +353,17 @@ namespace OceanaAura.Web.Controllers
         }
         public async Task<IActionResult> Buy(int id)
         {
+            if (!ModelState.IsValid || id <= 0)
+            {
+                return NotFound();
+            }
+
+            var product = await _mediator.Send(new ProductDetailsQuery(id));
+            if (product == null)
+            {
+                return NotFound();
+            }
+
             var products = await _mediator.Send(new ProductQuery());
             products = products.Where(x => !x.IsHide).ToList();
 
@@ -275,7 +377,6 @@ namespace OceanaAura.Web.Controllers
             var regionsVM = _mapper.Map<List<RegionVM>>(regions);
             ViewBag.Regions = regionsVM;
 
-            var product = await _mediator.Send(new ProductDetailsQuery(id));
             var productVM = _mapper.Map<ProductVM>(product);
 
             var Lids = await _mediator.Send(new LidsQuery());
@@ -293,58 +394,49 @@ namespace OceanaAura.Web.Controllers
             ViewBag.Product = productVM;
             ViewBag.Colors = colorsVM;
             ViewBag.ProductCategory = categoriesVM;
-            ViewBag.SelectedRegionPage = GetSelectedRegionFromSession(); // Set the selected region in ViewBag
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "No regions are available.");
+            }
+
+            ViewBag.SelectedRegionPage = selectedRegion.NameEn;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
-            ViewBag.CartSummaryList = GetCartSummaryFromSession(ViewBag.SelectedRegionPage);
+            ViewBag.CartSummaryList = GetCartSummaryFromSession(selectedRegion.NameEn);
 
             return View();
         }
         [HttpGet]
         public async Task<IActionResult> GetColorAvailability(int colorId)
         {
-            int regionId = 0;
-            var regions = await _mediator.Send(new RegionQuery());
-            var regionsVM = _mapper.Map<List<RegionVM>>(regions);
-            var SelectedRegionPage = GetSelectedRegionFromSession();
-            if(SelectedRegionPage == "Jordan")
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
             {
-                regionId = 100;
+                return BadRequest("No regions are available.");
             }
-            else if(SelectedRegionPage == "United Arab Emirates")
-            {
-                regionId = 101;
-            }
-                var list = await _mediator.Send(new GetOptionStockByColorQuery(colorId, regionId));
+
+            var list = await _mediator.Send(new GetOptionStockByColorQuery(colorId, selectedRegion.Id));
             return Ok(list.Select(x => new { sizeId = x.SizeId, stockQty = x.StockQty }));
         }
         [HttpGet]
         public async Task<IActionResult> GetAvailableColorsForSize(int sizeId)
         {
-            int regionId = 0;
-            var regions = await _mediator.Send(new RegionQuery());
-            var regionsVM = _mapper.Map<List<RegionVM>>(regions);
-            var SelectedRegionPage = GetSelectedRegionFromSession();
-            if (SelectedRegionPage == "Jordan")
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
             {
-                regionId = 100;
+                return BadRequest("No regions are available.");
             }
-            else if (SelectedRegionPage == "United Arab Emirates")
-            {
-                regionId = 101;
-            }
-            var colorIds = await _mediator.Send(new GetAvailableColorsForSizeQuery(sizeId, regionId));
+
+            var colorIds = await _mediator.Send(new GetAvailableColorsForSizeQuery(sizeId, selectedRegion.Id));
             return Ok(colorIds);
         }
         [HttpGet]
         public async Task<IActionResult> CheckOptionStock(int colorId, int sizeId, int quantity)
         {
-            var selected = GetSelectedRegionFromSession();
-            var regionId = selected == "Jordan" ? 100 :
-                           selected == "United Arab Emirates" ? 101 : 0;
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null) return BadRequest("No regions are available.");
 
-            if (regionId == 0) return BadRequest("Region is not selected.");
-
-            var res = await _mediator.Send(new GetAvailableQtyQuery(colorId, sizeId, regionId));
+            var res = await _mediator.Send(new GetAvailableQtyQuery(colorId, sizeId, selectedRegion.Id));
             return Ok(new { availableQty = res.AvailableQty, ok = res.AvailableQty >= quantity });
         }
 
@@ -354,14 +446,11 @@ namespace OceanaAura.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ReserveOptionStock(int colorId, int sizeId, int quantity)
         {
-            var selected = GetSelectedRegionFromSession();
-            var regionId = selected == "Jordan" ? 100 :
-                           selected == "United Arab Emirates" ? 101 : 0;
-
-            if (regionId == 0) return BadRequest("Region is not selected.");
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null) return BadRequest("No regions are available.");
             if (quantity <= 0) return BadRequest("Invalid quantity.");
 
-            var ok = await _mediator.Send(new DecreaseOptionStockCommand(colorId, sizeId, regionId, quantity));
+            var ok = await _mediator.Send(new DecreaseOptionStockCommand(colorId, sizeId, selectedRegion.Id, quantity));
             if (!ok) return Conflict(new { message = "Insufficient stock." });
 
             return Ok(new { success = true });
@@ -393,6 +482,12 @@ namespace OceanaAura.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> order(string Details)
         {
+            if ((Details != "OrderDetails" && Details != "SubOrderDetails") ||
+                string.IsNullOrWhiteSpace(HttpContext.Session.GetString(Details)))
+            {
+                return RedirectToAction(nameof(Store));
+            }
+
             var products = await _mediator.Send(new ProductQuery());
             products = products.Where(x => !x.IsHide).ToList();
 
@@ -402,7 +497,13 @@ namespace OceanaAura.Web.Controllers
             var colorsVM = _mapper.Map<List<ColorVM>>(colors);
             ViewBag.Colors = colorsVM;
 
-            ViewBag.SelectedRegionPage = GetSelectedRegionFromSession(); // Set the selected region in ViewBag
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "No regions are available.");
+            }
+
+            ViewBag.SelectedRegionPage = selectedRegion.NameEn;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
 
             var regions = await _mediator.Send(new RegionQuery());
@@ -413,6 +514,10 @@ namespace OceanaAura.Web.Controllers
             {
                 var SubOrderDetailsJson = HttpContext.Session.GetString("SubOrderDetails");
                 var SubOrderDetails = SubOrderDetailsJson != null ? JsonConvert.DeserializeObject<SubOrderDetails>(SubOrderDetailsJson) : null;
+                if (SubOrderDetails == null)
+                {
+                    return RedirectToAction(nameof(Store));
+                }
 
                 // Fetch payment options and map to ViewModel
                 var payments = await _mediator.Send(new PaymentQuery());
@@ -427,6 +532,10 @@ namespace OceanaAura.Web.Controllers
             {
                 var orderDetailsJson = HttpContext.Session.GetString("OrderDetails");
                 var orderDetails = orderDetailsJson != null ? JsonConvert.DeserializeObject<OrderDetails>(orderDetailsJson) : null;
+                if (orderDetails == null)
+                {
+                    return RedirectToAction(nameof(Store));
+                }
 
                 // Fetch payment options and map to ViewModel
                 var payments = await _mediator.Send(new PaymentQuery());
@@ -446,7 +555,7 @@ namespace OceanaAura.Web.Controllers
                 ViewBag.OrderSummary = orderSummary; // Pass OrderSummary to the view
             }
 
-            ViewBag.CartSummaryList = GetCartSummaryFromSession(GetSelectedRegionFromSession());
+            ViewBag.CartSummaryList = GetCartSummaryFromSession(selectedRegion.NameEn);
             ViewBag.Details = Details;
 
             return View();
@@ -455,8 +564,23 @@ namespace OceanaAura.Web.Controllers
         [HttpPost]
         public async Task<IActionResult> order(OrderRequest orderRequest)
         {
+            if ((orderRequest.Details != "OrderDetails" && orderRequest.Details != "SubOrderDetails") ||
+                string.IsNullOrWhiteSpace(HttpContext.Session.GetString(orderRequest.Details)))
+            {
+                return RedirectToAction(nameof(Store));
+            }
+
+            var availableProducts = await _mediator.Send(new ProductQuery());
+            ViewBag.Products = _mapper.Map<List<ProductVMHome>>(availableProducts.Where(x => !x.IsHide).ToList());
+
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "No regions are available.");
+            }
+
             // Set ViewBag data similar to the GET request
-            ViewBag.SelectedRegionPage = GetSelectedRegionFromSession(); // Set the selected region in ViewBag
+            ViewBag.SelectedRegionPage = selectedRegion.NameEn;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
 
             // Fetch color options
@@ -468,19 +592,17 @@ namespace OceanaAura.Web.Controllers
             var regions = await _mediator.Send(new RegionQuery());
             var regionsVM = _mapper.Map<List<RegionVM>>(regions);
             ViewBag.Regions = regionsVM;
-            if (ViewBag.SelectedRegionPage == "Jordan")
-            {
-                orderRequest.RegionId = regions.FirstOrDefault(x => x.NameEn == "Jordan").Id;
-            }
-            if (ViewBag.SelectedRegionPage == "United Arab Emirates")
-            {
-                orderRequest.RegionId = regions.FirstOrDefault(x => x.NameEn == "United Arab Emirates").Id;
-            }
+            orderRequest.Region = selectedRegion.NameEn;
+            orderRequest.RegionId = selectedRegion.Id;
             // If Details is "SubOrderDetails", set SubOrderDetails and OrderSummary
             if (orderRequest.Details == "SubOrderDetails")
             {
                 var SubOrderDetailsJson = HttpContext.Session.GetString("SubOrderDetails");
                 var SubOrderDetails = SubOrderDetailsJson != null ? JsonConvert.DeserializeObject<SubOrderDetails>(SubOrderDetailsJson) : null;
+                if (SubOrderDetails == null)
+                {
+                    return RedirectToAction(nameof(Store));
+                }
 
                 // Fetch payment options
                 var payments = await _mediator.Send(new PaymentQuery());
@@ -497,6 +619,10 @@ namespace OceanaAura.Web.Controllers
             {
                 var orderDetailsJson = HttpContext.Session.GetString("OrderDetails");
                 var orderDetails = orderDetailsJson != null ? JsonConvert.DeserializeObject<OrderDetails>(orderDetailsJson) : null;
+                if (orderDetails == null)
+                {
+                    return RedirectToAction(nameof(Store));
+                }
                 orderRequest.IsCustomize = orderDetails.IsCustomize;
                 // Fetch payment options
                 var payments = await _mediator.Send(new PaymentQuery());
@@ -566,7 +692,7 @@ namespace OceanaAura.Web.Controllers
             }
             if (orderRequest.IsCustomize)
             {
-                await _mediator.Send(new DecreaseStockByKeysCommand(cartOrder.SizeId, cartOrder.ColorId, cartOrder.LidId,orderRequest.RegionId, cartOrder.Quantity /* or 1 */));
+                await _mediator.Send(new DecreaseStockByKeysCommand(cartOrder.SizeId, cartOrder.ColorId, cartOrder.LidId, orderRequest.RegionId, cartOrder.Quantity /* or 1 */));
             }
             if (!orderRequest.IsCustomize)
             {
@@ -584,7 +710,6 @@ namespace OceanaAura.Web.Controllers
         }
         public async Task<IActionResult> Feedback()
         {
-
             var categories = await _mediator.Send(new CategoriesQuery());
             var categoriesVM = _mapper.Map<List<CategoryVM>>(categories);
 
@@ -620,11 +745,17 @@ namespace OceanaAura.Web.Controllers
             var productsVM = _mapper.Map<List<ProductVMHome>>(products);
             ViewBag.Products = productsVM;
 
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "No regions are available.");
+            }
+
             ViewBag.Colors = colorsVM;
             ViewBag.ProductCategory = categoriesVM;
-            ViewBag.SelectedRegionPage = GetSelectedRegionFromSession(); // Set the selected region in ViewBag
+            ViewBag.SelectedRegionPage = selectedRegion.NameEn;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
-            ViewBag.CartSummaryList = GetCartSummaryFromSession(ViewBag.SelectedRegionPage);
+            ViewBag.CartSummaryList = GetCartSummaryFromSession(selectedRegion.NameEn);
             return View();
         }
         private List<OrderSummary> GetCartSummaryFromSession(string region)
@@ -639,7 +770,17 @@ namespace OceanaAura.Web.Controllers
         [HttpPost]
         public async Task<IActionResult> AddToCart([FromForm] CartItem cartItem, string Details)
         {
-            ViewBag.SelectedRegionPage = GetSelectedRegionFromSession(); // Set the selected region in ViewBag
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+                {
+                    success = false,
+                    message = "No regions are available."
+                });
+            }
+
+            ViewBag.SelectedRegionPage = selectedRegion.NameEn;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
 
             // Create a list to hold cart summaries if it doesn't exist in session
@@ -659,16 +800,9 @@ namespace OceanaAura.Web.Controllers
                     LidId = cartItem.LidId
                 };
 
-                var cartSummary1 = await calculateOrder.NormalOrderSummaryDetails(orderDetails, "Jordan");
-                var cartSummary11 = await calculateOrder.NormalOrderSummaryDetails(orderDetails, "United Arab Emirates");
-
-                // Assign the same OrderNumber to both summaries
-                cartSummary1.OrderNumber = orderNumber;
-                cartSummary11.OrderNumber = orderNumber;
-
-                // Add the cart summaries to the list
-                cartSummaryList.Add(cartSummary1);
-                cartSummaryList.Add(cartSummary11);
+                var cartSummary = await calculateOrder.NormalOrderSummaryDetails(orderDetails, selectedRegion.NameEn);
+                cartSummary.OrderNumber = orderNumber;
+                cartSummaryList.Add(cartSummary);
             }
 
             if (Details == "SubOrderDetails")
@@ -682,16 +816,9 @@ namespace OceanaAura.Web.Controllers
                     ProductId = cartItem.ProductId
                 };
 
-                var cartSummary2 = await calculateOrder.SubOrderSummaryDetails(subOrderDetails, "Jordan");
-                var cartSummary22 = await calculateOrder.SubOrderSummaryDetails(subOrderDetails, "United Arab Emirates");
-
-                // Assign the same OrderNumber to both summaries
-                cartSummary2.OrderNumber = orderNumber;
-                cartSummary22.OrderNumber = orderNumber;
-
-                // Add the cart summaries to the list
-                cartSummaryList.Add(cartSummary2);
-                cartSummaryList.Add(cartSummary22);
+                var cartSummary = await calculateOrder.SubOrderSummaryDetails(subOrderDetails, selectedRegion.NameEn);
+                cartSummary.OrderNumber = orderNumber;
+                cartSummaryList.Add(cartSummary);
             }
 
             // Save the updated list back to session
@@ -717,18 +844,22 @@ namespace OceanaAura.Web.Controllers
             var paymentsVM = _mapper.Map<List<deliveryFee>>(payments);
             ViewBag.Payments = paymentsVM.FirstOrDefault(x => x.NameEn == "Delivery Fee" || x.NameAr == "رسوم التوصيل");
 
-            ViewBag.SelectedRegionPage = GetSelectedRegionFromSession(); // Set the selected region in ViewBag
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "No regions are available.");
+            }
+
+            ViewBag.SelectedRegionPage = selectedRegion.NameEn;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
 
-            var regions = await _mediator.Send(new RegionQuery());
-            var regionsVM = _mapper.Map<List<RegionVM>>(regions);
-            ViewBag.Regions = regionsVM;
+            ViewBag.Regions = await GetRegionsAsync();
             var products = await _mediator.Send(new ProductQuery());
             products = products.Where(x => !x.IsHide).ToList();
 
             var productsVM = _mapper.Map<List<ProductVMHome>>(products);
             ViewBag.Products = productsVM;
-            ViewBag.CartSummaryList = GetCartSummaryFromSession(GetSelectedRegionFromSession());
+            ViewBag.CartSummaryList = GetCartSummaryFromSession(selectedRegion.NameEn);
 
             return View();
         }
@@ -748,14 +879,17 @@ namespace OceanaAura.Web.Controllers
             var paymentsVM = _mapper.Map<List<deliveryFee>>(payments);
             ViewBag.Payments = paymentsVM.FirstOrDefault(x => x.NameEn == "Delivery Fee" || x.NameAr == "رسوم التوصيل");
 
-            var regions = await _mediator.Send(new RegionQuery());
-            var regionsVM = _mapper.Map<List<RegionVM>>(regions);
-            ViewBag.Regions = regionsVM;
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "No regions are available.");
+            }
 
-            ViewBag.SelectedRegionPage = GetSelectedRegionFromSession(); // Set the selected region in ViewBag
+            ViewBag.Regions = await GetRegionsAsync();
+            ViewBag.SelectedRegionPage = selectedRegion.NameEn;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
 
-            ViewBag.CartSummaryList = GetCartSummaryFromSession(GetSelectedRegionFromSession());
+            ViewBag.CartSummaryList = GetCartSummaryFromSession(selectedRegion.NameEn);
 
             if (!ModelState.IsValid)
             {
@@ -790,7 +924,7 @@ namespace OceanaAura.Web.Controllers
             OrderDto.carts = carts;
             OrderDto.Region = ViewBag.SelectedRegionPage;
             var result = await _mediator.Send(OrderDto);
-            
+
             if (result > 0)
             {
                 if (cartsOrder.IsOnlinePayment)
@@ -854,22 +988,38 @@ namespace OceanaAura.Web.Controllers
             var regions = await _mediator.Send(new RegionQuery());
             var regionsVM = _mapper.Map<List<RegionVM>>(regions);
             ViewBag.Regions = regionsVM;
-            ViewBag.SelectedRegionPage = GetSelectedRegionFromSession(); // Set the selected region in ViewBag
+
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "No regions are available.");
+            }
+
+            ViewBag.SelectedRegionPage = selectedRegion.NameEn;
+            ViewBag.SelectedRegionId = selectedRegion.Id;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
-            ViewBag.CartSummaryList = GetCartSummaryFromSession(GetSelectedRegionFromSession());
+            ViewBag.CartSummaryList = GetCartSummaryFromSession(selectedRegion.NameEn);
             return View();
         }
         [HttpGet]
         public async Task<IActionResult> GetAvailabilityMatrix(int regionId)
         {
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return BadRequest("No regions are available.");
+            }
+
+            regionId = selectedRegion.Id;
+
             // 1) Run MediatR — this gives all size/color/lid combinations (no filtering)
             var matrix = await _mediator.Send(new GetAvailabilityMatrixQuery(regionId));
 
             // 2) Determine allowed LidIds per region
-            List<int> allowedLidIds = regionId switch
+            List<int> allowedLidIds = selectedRegion.NameEn switch
             {
-                100 => new List<int> { 2, 3, 4, 5, 6, 7 }, // Jordan
-                101 => new List<int> { 3, 4 },             // UAE
+                "Jordan" => new List<int> { 2, 3, 4, 5, 6, 7 },
+                "United Arab Emirates" => new List<int> { 3, 4 },
                 _ => new List<int>()                     // Default (no filtering)
             };
 
@@ -884,11 +1034,13 @@ namespace OceanaAura.Web.Controllers
 
         public async Task<IActionResult> GetBottleWithStock(int sizeId, int colorId, int lidId)
         {
-            // Region from session (unchanged)
-            var selectedRegion = GetSelectedRegionFromSession();
-            var regionId = 0;
-            if (selectedRegion == "Jordan") regionId = 100;
-            else if (selectedRegion == "United Arab Emirates") regionId = 101;
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return BadRequest("No regions are available.");
+            }
+
+            var regionId = selectedRegion.Id;
 
             // 0 = wildcard for partial selection
             var isPartial = (colorId == 0 || lidId == 0);
@@ -1018,9 +1170,15 @@ namespace OceanaAura.Web.Controllers
             var productsVM = _mapper.Map<List<ProductVMHome>>(products);
             ViewBag.Products = productsVM;
 
-            ViewBag.SelectedRegionPage = GetSelectedRegionFromSession(); // Set the selected region in ViewBag
+            var selectedRegion = await GetSelectedRegionAsync();
+            if (selectedRegion == null)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "No regions are available.");
+            }
+
+            ViewBag.SelectedRegionPage = selectedRegion.NameEn;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
-            ViewBag.CartSummaryList = GetCartSummaryFromSession(GetSelectedRegionFromSession());
+            ViewBag.CartSummaryList = GetCartSummaryFromSession(selectedRegion.NameEn);
             return View();
         }
     }

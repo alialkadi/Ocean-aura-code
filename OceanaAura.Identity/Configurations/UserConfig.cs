@@ -25,8 +25,9 @@ namespace OceanaAura.Identity.Configurations
                      CreatedBy = "Admin",
                      NormalizedUserName = "ADMIN",
                      PasswordHash = hasher.HashPassword(null, "Pa$$w0rd"),
-                     EmailConfirmed = true}
-                
+                     EmailConfirmed = true
+                 }
+
             );
         }
     }

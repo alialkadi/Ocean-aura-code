@@ -9,7 +9,8 @@ namespace OceanaAura.Web.Models
 {
     public static class FluentValidationsServiceRegistration
     {
-        public static IServiceCollection AddFluentValidations(this IServiceCollection services) {
+        public static IServiceCollection AddFluentValidations(this IServiceCollection services)
+        {
             services.AddValidatorsFromAssemblyContaining<LoginVMValidator>();
             services.AddValidatorsFromAssemblyContaining<ForgetPasswordVMValidator>();
             services.AddValidatorsFromAssemblyContaining<ResetPasswordVMValidator>();

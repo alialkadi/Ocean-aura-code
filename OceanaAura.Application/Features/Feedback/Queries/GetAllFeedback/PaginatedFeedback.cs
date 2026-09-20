@@ -9,13 +9,13 @@ using System.Threading.Tasks;
 
 namespace OceanaAura.Application.Features.Feedback.Queries.GetAllFeedback
 {
-    public class PaginatedFeedback : IRequest<(List<FeedbackDto>  feedbacks, int TotalRecords)>
+    public class PaginatedFeedback : IRequest<(List<FeedbackDto> feedbacks, int TotalRecords)>
     {
         public int Start { get; set; }
         public int Length { get; set; }
         public string SearchValue { get; set; }
         public string SortColumn { get; set; }
         public string SortDirection { get; set; }
-        public string SearchDate { get; set; } 
+        public string SearchDate { get; set; }
     }
 }

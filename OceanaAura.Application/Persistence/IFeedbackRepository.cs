@@ -9,6 +9,6 @@ namespace OceanaAura.Application.Persistence
 {
     public interface IFeedbackRepository : IGenericRepository<Feedback>
     {
-       Task<List<Feedback>> GetVisibilityFeedback();
+        Task<List<Feedback>> GetVisibilityFeedback();
     }
 }

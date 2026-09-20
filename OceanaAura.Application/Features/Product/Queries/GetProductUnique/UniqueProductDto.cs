@@ -8,7 +8,7 @@ namespace OceanaAura.Application.Features.Product.Queries.GetProductUnique
 {
     public class UniqueProductDto
     {
-        public int Id { get; set; } 
+        public int Id { get; set; }
         public string Name { get; set; }
     }
 }

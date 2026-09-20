@@ -14,7 +14,7 @@ namespace OceanaAura.Web.Controllers
         private readonly IAuthService _authService;
         private readonly IMapper _mapper;
 
-        public AuthController(IAuthService authService,IMapper mapper)
+        public AuthController(IAuthService authService, IMapper mapper)
         {
             _authService = authService;
             _mapper = mapper;
@@ -118,8 +118,9 @@ namespace OceanaAura.Web.Controllers
             var ResetPasswordRequest = _mapper.Map<ResetPasswordRequest>(resetPassword);
             try
             {
-               var IsValid = await _authService.ResetPassword(ResetPasswordRequest);
-                if (!IsValid){
+                var IsValid = await _authService.ResetPassword(ResetPasswordRequest);
+                if (!IsValid)
+                {
                     ModelState.AddModelError(nameof(resetPassword.OTP), "Invalid OTP, Please Enter Valid OTP.");
                     return View(resetPassword);
 
@@ -162,7 +163,7 @@ namespace OceanaAura.Web.Controllers
                 }
                 return View(newPasswordVM);
             }
-           
+
             var newPasswordRequest = _mapper.Map<ChangePasswordRequest>(newPasswordVM);
 
             try
@@ -172,7 +173,7 @@ namespace OceanaAura.Web.Controllers
                 if (result.Succeeded)
                 {
                     TempData["NewPasswordUpdate"] = "Password changed successfully.";
-                    return RedirectToAction("Login","Auth"); 
+                    return RedirectToAction("Login", "Auth");
                 }
                 else
                 {

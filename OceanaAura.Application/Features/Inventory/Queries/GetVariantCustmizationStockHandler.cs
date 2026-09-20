@@ -25,7 +25,7 @@ namespace OceanaAura.Application.Features.Inventory.Queries
             var bottle = await _uow.bottleImgRepository.GetFilteredBottleImgAsync(r.SizeId, r.LidId, r.ColorId);
 
             var inv = await _uow.CustomizeInventoryRepository
-                .GetByKeysAsync( r.SizeId, r.ColorId, r.LidId, ct);
+                .GetByKeysAsync(r.SizeId, r.ColorId, r.LidId, ct);
 
             if (inv == null)
             {

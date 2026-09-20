@@ -9,7 +9,7 @@ namespace OceanaAura.Application.Features.Feedback.Command.UpdateVisabilityFeedb
 {
     public class VisibilityFeedback : IRequest<int>
     {
-    public int FeedbackId { get; set; }
-    public bool IsShow { get; set; }
-}
+        public int FeedbackId { get; set; }
+        public bool IsShow { get; set; }
+    }
 }

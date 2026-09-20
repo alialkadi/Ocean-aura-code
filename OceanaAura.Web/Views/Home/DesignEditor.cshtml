@@ -9,9 +9,7 @@
     var SelectedLanguage = ViewBag.SelectedLanguage;
     var colors = (List<OceanaAura.Web.Models.Colors.ColorVM>)ViewBag.Colors;
     ViewBag.IsComingSoon = false;
-    int regionId = 0;
-    if (SelectedRegionPage == "Jordan") regionId = 100;
-    else if (SelectedRegionPage == "United Arab Emirates") regionId = 101;
+    var regionId = ViewBag.SelectedRegionId is int selectedRegionId ? selectedRegionId : 0;
     List<int> allowedLidIds = new();
 
     if (SelectedRegionPage == "Jordan")

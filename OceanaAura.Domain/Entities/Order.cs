@@ -14,7 +14,7 @@ namespace OceanaAura.Domain.Entities
     {
         [Key]
         public int OrderId { get; set; }
-        public string Email {  get; set; }
+        public string Email { get; set; }
         public string Region { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
