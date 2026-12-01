@@ -150,6 +150,9 @@
                                         <div class="col-md-4">
                                             <p><strong>Customization Fees:</strong> <span id="invoiceCustomizationFees"></span></p>
                                         </div>
+                                        <div class="col-md-4" id="invoiceDiscountRow" hidden>
+                                            <p><strong>Black Friday Discount:</strong> <span id="invoiceDiscount"></span></p>
+                                        </div>
                                         <div class="col-md-4">
                                             <p><strong>Total Price:</strong> <span id="invoiceTotalPrice"></span></p>
                                         </div>
@@ -311,6 +314,8 @@
                 $('#invoiceTotalPrice').text(invoice.totalPriceString);
                 $('#lidsPricing').text(invoice.totalLidPriceString);
                 $('#invoiceCustomizationFees').text(invoice.customizationFeesPriceString);
+                $('#invoiceDiscountRow').prop('hidden', !(invoice.discount > 0));
+                $('#invoiceDiscount').text(invoice.discountString);
 
                 // Show the modal
                 $('#invoiceDetailsModal').modal('show');

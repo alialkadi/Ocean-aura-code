@@ -70,29 +70,6 @@ namespace OceanaAura.Web.Extensions
                 orderSummary.LidName = lid.Name;
                 orderSummary.SizeNameAr = size.NameAr;
                 orderSummary.SizeNameEn = size.NameEn;
-                decimal taxRate = 0.05M;
-                var subtotal = (orderSummary.ProductPrice + orderSummary.LidPrice) * orderDetails.Quantity;
-                var addingDelivery = subtotal + orderSummary.deliveryFee;
-
-                var total = addingDelivery;
-
-
-                if (orderDetails.IsCustomize)
-                {
-
-                    orderSummary.IsCustomize = orderDetails.IsCustomize;
-                    orderSummary.Text = orderDetails.Text;
-                    orderSummary.FontFamily = orderDetails.FontFamily;
-                    total += orderSummary.CustomizationFees;
-                    subtotal += orderSummary.CustomizationFees;
-                }
-                if (Region == "United Arab Emirates")
-                {
-                    total *= 1.05M;
-                }
-                orderSummary.SubTotal = subtotal;
-                orderSummary.Total = total;
-
             }
             else
             {
@@ -106,38 +83,17 @@ namespace OceanaAura.Web.Extensions
                 }
                 if (Region == "United Arab Emirates")
                 {
-                    orderSummary.CustomizationFees = CustomizationFees.PriceJor;
+                    orderSummary.CustomizationFees = CustomizationFees.PriceUae;
 
                     orderSummary.ProductPrice = (decimal)product.PriceUAE;
                     orderSummary.deliveryFee = deliveryFee.PriceUAE;
 
                 }
-                decimal taxRate = 0.05M;
-                var subtotal = (orderSummary.ProductPrice + orderSummary.LidPrice) * orderDetails.Quantity;
-                var addingDelivery = subtotal + orderSummary.deliveryFee;
-                var total = addingDelivery;
-
-
-                if (orderDetails.IsCustomize)
-                {
-
-                    orderSummary.IsCustomize = orderDetails.IsCustomize;
-                    orderSummary.Text = orderDetails.Text;
-                    orderSummary.FontFamily = orderDetails.FontFamily;
-                    total += orderSummary.CustomizationFees;
-                    subtotal += orderSummary.CustomizationFees;
-                }
-                if (Region == "United Arab Emirates")
-                {
-                    total *= 1.05M;
-                }
-                orderSummary.SubTotal = subtotal;
-
-                orderSummary.Total = total;
-
             }
             orderSummary.Product = _mapper.Map<ProductVM>(product);
-            orderSummary.SizeId = size.Id;
+            orderSummary.ProductId = orderDetails.ProductId;
+            orderSummary.PaymentId = deliveryFee.Id;
+            orderSummary.SizeId = orderDetails.SizeId;
             orderSummary.Quantity = orderDetails.Quantity;
             orderSummary.ColorId = orderDetails.ColorId;
             orderSummary.LidId = orderDetails.LidId;
@@ -148,7 +104,9 @@ namespace OceanaAura.Web.Extensions
                 orderSummary.Text = orderDetails.Text;
                 orderSummary.FontFamily = orderDetails.FontFamily;
             }
-            return orderSummary;
+            var subtotal = (orderSummary.ProductPrice + orderSummary.LidPrice) * orderSummary.Quantity
+                + (orderSummary.IsCustomize ? orderSummary.CustomizationFees : 0m);
+            return ApplyPrice(orderSummary, subtotal);
         }
         public async Task<OrderSummary> SubOrderSummaryDetails(SubOrderDetails subOrderDetails, string Region = "Jordan")
         {
@@ -177,21 +135,20 @@ namespace OceanaAura.Web.Extensions
                 orderSummary.deliveryFee = deliveryFee.PriceUAE;
 
             }
-            decimal taxRate = 0.05M;
-            var subtotal = (orderSummary.ProductPrice * subOrderDetails.Quantity);
-            decimal total = subtotal + orderSummary.deliveryFee; // initialize total first
-            orderSummary.SubTotal = subtotal;
-            if (Region == "United Arab Emirates")
-            {
-                var taxAmount = subtotal * taxRate;
-                total += taxAmount;
-            }
-
-
-            orderSummary.Total = total;
             orderSummary.Product = _mapper.Map<ProductVM>(product);
+            orderSummary.ProductId = subOrderDetails.ProductId;
+            orderSummary.PaymentId = deliveryFee.Id;
             orderSummary.Quantity = subOrderDetails.Quantity;
-            return orderSummary;
+            return ApplyPrice(orderSummary, orderSummary.ProductPrice * orderSummary.Quantity, taxDelivery: false);
+        }
+
+        private static OrderSummary ApplyPrice(OrderSummary summary, decimal subtotal, bool taxDelivery = true)
+        {
+            var price = new CheckoutPrice(subtotal, summary.deliveryFee, summary.Region, taxDelivery);
+            summary.SubTotal = price.Subtotal;
+            summary.Tax = price.Tax;
+            summary.Total = price.Total;
+            return summary;
         }
     }
 }

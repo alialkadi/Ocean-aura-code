@@ -164,6 +164,9 @@
                                         <div class="col-md-4">
                                             <p><strong>Customization Fees:</strong> <span id="orderCustomizationFees"></span></p>
                                         </div>
+                                        <div class="col-md-4" id="orderDiscountRow" hidden>
+                                            <p><strong>Black Friday Discount:</strong> <span id="orderDiscount"></span></p>
+                                        </div>
                                     </div>
                                     <p class="text-info"><strong>Total Price:</strong> <span id="orderTotalPrice"></span></p>
                                 </div>
@@ -240,26 +243,15 @@
                                 }
                             });
 
-                            // Apply discount once for the entire order
                             totalPrice = subtotal + customizationFees;
 
                             // Add shipping cost based on region (applied once per order)
                             if (row.region === "Jordan" || row.region === "United Arab Emirates") {
                                 totalPrice += row.carts[0].shipping; // Assuming shipping cost is the same for all items in the order
                             }
-                                    // Shipping cost (safe)
-                        // let shipping = 0;
-                        // if (
-                        //     (row.region === "Jordan" || row.region === "United Arab Emirates") &&
-                        //     row.carts &&
-                        //     Array.isArray(row.carts) &&
-                        //     row.carts.length > 0 &&
-                        //     row.carts[0].shipping !== undefined &&
-                        //     row.carts[0].shipping !== null
-                        // ) {
-                        //     shipping = row.carts[0].shipping;
-                        // }
-                        // totalPrice += shipping;
+                            if (row.blackFridayDiscount != null) {
+                                totalPrice = row.carts.reduce((total, cart) => total + cart.totalPrice, 0);
+                            }
 
                             // Format the total price based on the region
                             let formattedPrice;
@@ -412,7 +404,7 @@
                 let lidsPricing = 0;
                 order.carts.forEach(cart => {
                     subtotal += cart.productPrice * cart.quantity;
-                    lidsPricing += cart.lidPrice;
+                    lidsPricing += cart.lidPrice * (order.blackFridayDiscount != null ? cart.quantity : 1);
                 });
 
                 // Add shipping cost based on region (applied once per order)
@@ -422,6 +414,10 @@
 
                 // Calculate total price
                 totalPrice = subtotal + shippingCost + customizationFeesTotal + lidsPricing;
+                if (order.blackFridayDiscount != null) {
+                    shippingCost = order.carts.reduce((total, cart) => total + cart.shipping, 0);
+                    totalPrice = order.carts.reduce((total, cart) => total + cart.totalPrice, 0);
+                }
 
                 // Format the values based on the region
                 let currency = order.region === "Jordan" ? "JOD" : order.region === "United Arab Emirates" ? "AED" : "USD";
@@ -432,6 +428,9 @@
                 $('#orderCustomizationFees').text(`${customizationFeesTotal.toFixed(2)} ${currency}`);
                 $('#orderTotalPrice').text(`${totalPrice.toFixed(2)} ${currency}`);
                 $('#lidsPricing').text(`${lidsPricing.toFixed(2)} ${currency}`);
+                const discount = order.blackFridayDiscount ?? 0;
+                $('#orderDiscountRow').prop('hidden', discount <= 0);
+                $('#orderDiscount').text(`-${discount.toFixed(2)} ${currency}`);
 
                 // Populate status
                 $('#orderStatus').text(status.nameEn);

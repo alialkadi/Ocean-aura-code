@@ -11,8 +11,7 @@ namespace OceanaAura.Web.Models.BuyVM
         public decimal LidPrice { get; set; }
         public string LidName { get; set; }
         public decimal Total { get; set; }
-        public decimal? DiscountedTotal { get; set; }
-        public decimal? BeforeDiscountedTotal { get; set; }
+        public decimal Tax { get; set; }
         public decimal SubTotal { get; set; }
         public ProductVM Product { get; set; }
         public int Quantity { get; set; }

@@ -56,6 +56,7 @@ namespace OceanaAura.Persistence.AppDbContext
             builder.Entity<Cart>().Property(x => x.ProductPrice).HasColumnType("decimal(18,2)");
             builder.Entity<Cart>().Property(x => x.Shipping).HasColumnType("decimal(18,2)");
             builder.Entity<Cart>().Property(x => x.TotalPrice).HasColumnType("decimal(18,2)");
+            builder.Entity<Order>().Property(x => x.BlackFridayDiscount).HasColumnType("decimal(18,2)");
             builder.Entity<Cart>().HasKey(x => x.CartId);
             builder.Entity<Cart>().HasOne(tc => tc.Order)
               .WithMany(t => t.carts)

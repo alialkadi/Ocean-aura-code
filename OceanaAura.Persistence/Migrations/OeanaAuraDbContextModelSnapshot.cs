@@ -1024,6 +1024,9 @@ namespace OceanaAura.Persistence.Migrations
                     b.Property<string>("Apartment")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("BlackFridayDiscount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("City")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

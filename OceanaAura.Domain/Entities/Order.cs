@@ -25,6 +25,7 @@ namespace OceanaAura.Domain.Entities
         public string? Apartment { get; set; } //optional
         public int StatusId { get; set; }
         public int RegionId { get; set; }
+        public decimal? BlackFridayDiscount { get; set; }
 
         public List<Cart> carts { get; set; }
 

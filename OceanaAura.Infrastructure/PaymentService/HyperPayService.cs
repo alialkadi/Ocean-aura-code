@@ -4,6 +4,7 @@ using OceanaAura.Application.Contracts.PaymentService;
 using OceanaAura.Application.Features.Order.Commands.CreateOrder;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net.Http.Headers;
 using System.Net;
@@ -31,7 +32,7 @@ namespace OceanaAura.Infrastructure.PaymentService
 
             var data = new StringBuilder();
             data.Append($"entityId={WebUtility.UrlEncode(entityId)}");
-            data.Append($"&amount={amount}");
+            data.Append($"&amount={amount.ToString("F2", CultureInfo.InvariantCulture)}");
             data.Append("&currency=AED");
             data.Append("&paymentType=DB");
             data.Append($"&merchantTransactionId=ORDER{orderId}");

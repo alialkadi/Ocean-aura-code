@@ -59,6 +59,7 @@ namespace OceanaAura.Application.Features.Order.Queries.GetAllOrder
                 LastName = order.LastName,
                 PhoneNumber = order.PhoneNumber,
                 RegionId = order.RegionId,
+                BlackFridayDiscount = order.BlackFridayDiscount,
                 Address = order.Address,
                 City = order.City,
                 PostalCode = order.PostalCode,

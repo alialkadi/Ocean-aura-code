@@ -21,6 +21,7 @@ namespace OceanaAura.Application.Features.Order.Commands.CreateOrder
         public string? Apartment { get; set; } //optional
         public int RegionId { get; set; }
         public int ProductId { get; set; }
+        public decimal? BlackFridayDiscount { get; set; }
         public List<cartCommand> carts { get; set; }
 
 

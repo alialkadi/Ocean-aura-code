@@ -12,7 +12,7 @@ namespace OceanaAura.Web.Models.BuyVM
         public decimal ProductPrice { get; set; }
         public decimal TotalPrice { get; set; }
         public int LidId { get; set; }
-        public string LidName { get; set; }
+        public string? LidName { get; set; }
         public decimal LidPrice { get; set; }
         public int Quantity { get; set; }
         public int ColorId { get; set; }

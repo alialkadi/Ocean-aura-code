@@ -20,6 +20,7 @@ namespace OceanaAura.Application.Features.Order.Queries.GetAllOrder
         public string? Apartment { get; set; } //optional
         public int StatusId { get; set; }
         public int RegionId { get; set; }
+        public decimal? BlackFridayDiscount { get; set; }
 
         public List<CartDto> Carts { get; set; }
 

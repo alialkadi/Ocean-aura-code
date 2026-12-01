@@ -22,7 +22,6 @@ namespace OceanaAura.Application.Contracts
 
         public async Task<InvoiceDetails> InvoiceResult(GetOrdersDto orderDto)
         {
-            var PaymentMethod = await _unitOfWork.additionalProductsRepository.GetAllPaymentMethod();
             var Regions = await _unitOfWork.lookUpRepository.GetAllRegions();
             var sizes = await _unitOfWork.productSizeRepository.GetAllProductSizesAsync();
             var colors = await _unitOfWork.productColorRepository.GetALLColors();
@@ -31,25 +30,31 @@ namespace OceanaAura.Application.Contracts
             decimal TotalLidsPrice = orderDto.Carts.Sum(x => x.LidPrice * x.Quantity);
             decimal TotalCustomizationPrice = orderDto.Carts.Sum(x => x.CustomizationFees ?? 0);
 
-            decimal shipping = 0;
-
-            if (orderDto.Region == "Jordan")
-            {
-                shipping = PaymentMethod.FirstOrDefault()?.PriceJOR ?? 0; // Null safety
-            }
-            else if (orderDto.Region == "United Arab Emirates")
-            {
-                shipping = PaymentMethod.FirstOrDefault()?.PriceUAE ?? 0; // Null safety
-            }
-
             decimal subTotalPrice = subTotal + TotalLidsPrice + TotalCustomizationPrice;
-            decimal totalPrice = subTotalPrice + shipping;
-            if (orderDto.Region == "United Arab Emirates")
+            decimal shipping;
+            decimal totalPrice;
+            if (orderDto.BlackFridayDiscount.HasValue)
             {
-                totalPrice *= 1.05M;
-
+                shipping = orderDto.Carts.Sum(cart => cart.Shipping);
+                totalPrice = orderDto.Carts.Sum(cart => cart.TotalPrice);
             }
-            decimal discount = totalPrice * 0.8M;
+            else
+            {
+                // Older orders were invoiced from the regional rates, without a saved pricing breakdown.
+                var payment = (await _unitOfWork.additionalProductsRepository.GetAllPaymentMethod()).FirstOrDefault();
+                shipping = orderDto.Region switch
+                {
+                    "Jordan" => payment?.PriceJOR ?? 0m,
+                    "United Arab Emirates" => payment?.PriceUAE ?? 0m,
+                    _ => 0m
+                };
+                totalPrice = subTotalPrice + shipping;
+                if (orderDto.Region == "United Arab Emirates")
+                {
+                    totalPrice *= 1.05m;
+                }
+            }
+            decimal discount = orderDto.BlackFridayDiscount ?? 0m;
             var deliveryRegion = Regions.Find(x => x.LookUpId == orderDto.RegionId)?.NameEn ?? "Unknown Region"; // Null safety
 
             // Determine the currency symbol based on the region
@@ -107,6 +112,8 @@ namespace OceanaAura.Application.Contracts
                 }).ToList(),
                 SubTotal = subTotal,
                 SubTotalString = $"{currencySymbol} {subTotal.ToString("N2")}", // Format with currency symbol
+                discount = discount,
+                discountString = $"-{currencySymbol} {discount:N2}",
                 Shipping = shipping,
                 ShippingString = $"{currencySymbol} {shipping.ToString("N2")}", // Format with currency symbol
                 TotalLidPriceString = $"{currencySymbol} {TotalLidsPrice.ToString("N2")}", // Format with currency symbol

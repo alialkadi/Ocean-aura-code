@@ -7,7 +7,8 @@
     var Colors = ViewBag.Colors as List<OceanaAura.Web.Models.Colors.ColorVM>;
     var showSweetAlert = ViewBag.ShowSweetAlert; // Get the ViewBag condition
     var SelectedLanguage = ViewBag.SelectedLanguage; // Get the selected language
-    var TotalLidPricing = CartSummaryList.Sum(x => (x.LidPrice * x.Quantity));
+    var cartPrice = (OceanaAura.Web.Models.BuyVM.CheckoutPrice)ViewBag.CartPrice;
+    var currency = SelectedRegionPage == "Jordan" ? "JOD" : "AED";
 }
 @model OceanaAura.Web.Models.BuyVM.CartsOrder
 
@@ -453,7 +454,7 @@
                         </button>
                     </div>
 
-                    <!-- Subtotal, Shipping, and Discount for each item -->
+                    <!-- Subtotal for each item -->
                     <div class="d-flex justify-content-between align-items-center">
                         <span>
                             @if (SelectedLanguage == "ar")
@@ -478,25 +479,20 @@
                 <hr class="my-3">
 
                 <div class="d-flex justify-content-between align-items-center mt-3">
-                    <span>
-                        @if (SelectedLanguage == "ar")
-                        {
-                            <span>رسوم التوصيل</span> <!-- Arabic text -->
-                        }
-                        else
-                        {
-                            <span>Delivery Fee</span> <!-- English text -->
-                        }
-                    </span>
-                    @if (SelectedRegionPage == "Jordan")
-                    {
-                        <span>JOD @Payments.PriceJOR</span>
-                    }
-                    @if (SelectedRegionPage == "United Arab Emirates")
-                    {
-                        <span>AED @Payments.PriceUAE</span>
-                    }
+                    <span>@(SelectedLanguage == "ar" ? "المجموع الفرعي" : "Subtotal")</span>
+                    <span>@currency @cartPrice.Subtotal.ToString("F2")</span>
                 </div>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <span>@(SelectedLanguage == "ar" ? "رسوم التوصيل" : "Delivery Fee")</span>
+                    <span>@currency @cartPrice.Delivery.ToString("F2")</span>
+                </div>
+                @if (SelectedRegionPage == "United Arab Emirates")
+                {
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span>@(SelectedLanguage == "ar" ? "الضريبة" : "Tax") (5%)</span>
+                        <span>@currency @cartPrice.Tax.ToString("F2")</span>
+                    </div>
+                }
                 <!-- Total Calculation -->
                 <div class="d-flex justify-content-between align-items-center font-weight-bold">
                     <span>
@@ -509,18 +505,7 @@
                             <span>Total</span> <!-- English text -->
                         }
                     </span>
-                    @if (SelectedRegionPage == "Jordan")
-                    {
-                        var TotalPriceJOD = @CartSummaryList.Sum(x => (x.ProductPrice * x.Quantity)) + @Payments.PriceJOR + TotalLidPricing;
-                        <span id="TotalFee">JOD @TotalPriceJOD</span>
-                    }
-                    @if (SelectedRegionPage == "United Arab Emirates")
-                    {
-                        var TotalPriceAED = @CartSummaryList.Sum(x => (x.ProductPrice * x.Quantity)) + @Payments.PriceUAE + TotalLidPricing;
-
-                        var TotalPriceAEDwithTax = (@TotalPriceAED * 1.05M); 
-                        <span id="TotalFee">AED @TotalPriceAEDwithTax</span>
-                    }
+                    <span id="TotalFee">@currency @cartPrice.Total.ToString("F2")</span>
                 </div>
                
             </div>

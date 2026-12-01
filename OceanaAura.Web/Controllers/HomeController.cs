@@ -467,6 +467,11 @@ namespace OceanaAura.Web.Controllers
                 var products = await _mediator.Send(new ProductQuery());
                 orderDetails.ProductId = products.FirstOrDefault(x => !x.IsHide).Id;
             }
+            if (orderDetails.Quantity <= 0)
+            {
+                return BadRequest(new { success = false, message = "Quantity must be greater than zero." });
+            }
+
             HttpContext.Session.SetString("OrderDetails", JsonConvert.SerializeObject(orderDetails));
 
             return Json(new { success = true }); // Respond with success for the AJAX request
@@ -475,6 +480,11 @@ namespace OceanaAura.Web.Controllers
         [HttpPost]
         public IActionResult SubOrderRequest([FromForm] SubOrderDetails subOrderDetails)
         {
+            if (subOrderDetails.Quantity <= 0)
+            {
+                return BadRequest(new { success = false, message = "Quantity must be greater than zero." });
+            }
+
             HttpContext.Session.SetString("SubOrderDetails", JsonConvert.SerializeObject(subOrderDetails));
             return Json(new { success = true }); // Respond with success for the AJAX request
         }
@@ -654,32 +664,35 @@ namespace OceanaAura.Web.Controllers
                 return View(orderRequest);
             }
 
-            // Map OrderRequest to OrderDto
+            var summary = (OrderSummary)ViewBag.OrderSummary;
+            if (summary.Quantity <= 0)
+            {
+                return RedirectToAction(nameof(Store));
+            }
+
             var cartOrder = new cartCommand
             {
-                PaymentId = orderRequest.PaymentId,
-                Quantity = orderRequest.Quantity,
-                SizeId = orderRequest.SizeId,
-                ColorId = orderRequest.ColorId,
-                TotalPrice = orderRequest.TotalPrice,
-                Shipping = orderRequest.Shipping,
-                ProductId = orderRequest.ProductId,
-                ProductPrice = orderRequest.ProductPrice,
-                LidName = orderRequest.LidName,
-                LidId = orderRequest.LidId,
-                LidPrice = orderRequest.LidPrice,
-                Text = orderRequest.Text,
-                IsCustomize = orderRequest.IsCustomize,
-                FontFamily = orderRequest.FontFamily,
-                CustomizationFees = orderRequest.CustomizationFees
+                PaymentId = summary.PaymentId,
+                Quantity = summary.Quantity,
+                SizeId = summary.SizeId,
+                ColorId = summary.ColorId,
+                TotalPrice = summary.Total,
+                Shipping = summary.deliveryFee,
+                ProductId = summary.ProductId,
+                ProductPrice = summary.ProductPrice,
+                LidName = summary.LidName ?? string.Empty,
+                LidId = summary.LidId,
+                LidPrice = summary.LidPrice,
+                Text = summary.Text,
+                IsCustomize = summary.IsCustomize,
+                FontFamily = summary.FontFamily,
+                CustomizationFees = summary.IsCustomize ? summary.CustomizationFees : null
             };
 
             var OrderDto = _mapper.Map<OrderDto>(orderRequest);
-
-            var carts = new List<cartCommand>();
-            carts.Add(cartOrder);
-            OrderDto.carts = carts;
-            //HttpContext.Session.SetObjectAsJson("CartSummaryList", OrderDto);
+            // A zero discount keeps invoices on the saved totals path.
+            OrderDto.BlackFridayDiscount = 0m;
+            OrderDto.carts = new List<cartCommand> { cartOrder };
 
             var result = await _mediator.Send(OrderDto);
             if (orderRequest.IsOnlinePayment)
@@ -690,11 +703,11 @@ namespace OceanaAura.Web.Controllers
                     controllerName: "Payment",
                     routeValues: new { orderId = result });
             }
-            if (orderRequest.IsCustomize)
+            if (cartOrder.IsCustomize)
             {
                 await _mediator.Send(new DecreaseStockByKeysCommand(cartOrder.SizeId, cartOrder.ColorId, cartOrder.LidId, orderRequest.RegionId, cartOrder.Quantity /* or 1 */));
             }
-            if (!orderRequest.IsCustomize)
+            else
             {
                 await _mediator.Send(new DecreaseOptionStockCommand(cartOrder.ColorId, cartOrder.SizeId, orderRequest.RegionId, cartOrder.Quantity));
             }
@@ -767,9 +780,24 @@ namespace OceanaAura.Web.Controllers
             return cartSummaryList.Where(order => order.Region == region).ToList();
         }
 
+        private (List<OrderSummary> Items, CheckoutPrice Price) LoadCartCheckout(string region, deliveryFee? payment)
+        {
+            var items = GetCartSummaryFromSession(region);
+            var delivery = region == "Jordan" ? payment?.PriceJOR : payment?.PriceUAE;
+            var price = CheckoutPrice.ForCart(items, region, delivery);
+            ViewBag.CartSummaryList = items;
+            ViewBag.CartPrice = price;
+            return (items, price);
+        }
+
         [HttpPost]
         public async Task<IActionResult> AddToCart([FromForm] CartItem cartItem, string Details)
         {
+            if (cartItem.Quantity <= 0)
+            {
+                return BadRequest(new { success = false, message = "Quantity must be greater than zero." });
+            }
+
             var selectedRegion = await GetSelectedRegionAsync();
             if (selectedRegion == null)
             {
@@ -859,7 +887,7 @@ namespace OceanaAura.Web.Controllers
 
             var productsVM = _mapper.Map<List<ProductVMHome>>(products);
             ViewBag.Products = productsVM;
-            ViewBag.CartSummaryList = GetCartSummaryFromSession(selectedRegion.NameEn);
+            LoadCartCheckout(selectedRegion.NameEn, ViewBag.Payments as deliveryFee);
 
             return View();
         }
@@ -889,7 +917,13 @@ namespace OceanaAura.Web.Controllers
             ViewBag.SelectedRegionPage = selectedRegion.NameEn;
             ViewBag.SelectedLanguage = GetSelectedLanguageFromSession(); // Set the selected language in ViewBag
 
-            ViewBag.CartSummaryList = GetCartSummaryFromSession(selectedRegion.NameEn);
+            var payment = ViewBag.Payments as deliveryFee;
+            var (cartSummaryList, price) = LoadCartCheckout(selectedRegion.NameEn, payment);
+
+            if (cartSummaryList.Count == 0 || cartSummaryList.Any(item => item.Quantity <= 0))
+            {
+                return RedirectToAction(nameof(Store));
+            }
 
             if (!ModelState.IsValid)
             {
@@ -898,31 +932,34 @@ namespace OceanaAura.Web.Controllers
 
             var OrderDto = _mapper.Map<OrderDto>(cartsOrder);
             var carts = new List<cartCommand>();
-            var cartSummaryList = ViewBag.CartSummaryList as List<OrderSummary>; // Assuming CartSummary is the correct type
-            if (cartSummaryList != null)
+            // Allocate the rounded order total to lines and charge delivery on the first line only.
+            decimal subtotal = 0m;
+            decimal previousTotal = 0m;
+            foreach (var item in cartSummaryList)
             {
-                foreach (var item in cartSummaryList)
+                subtotal += item.SubTotal;
+                var totalSoFar = price.TotalFor(subtotal);
+                carts.Add(new cartCommand
                 {
-                    var cart = new cartCommand
-                    {
-                        PaymentId = ViewBag.Payments.Id,
-                        Quantity = item.Quantity,
-                        SizeId = item.SizeId,
-                        ColorId = item.ColorId,
-                        TotalPrice = item.Total,
-                        Shipping = item.deliveryFee,
-                        ProductId = (int)item.Product.Id,
-                        ProductPrice = item.ProductPrice,
-                        LidName = item.LidName,
-                        LidId = item.LidId,
-                        LidPrice = item.LidPrice,
-                    };
-                    carts.Add(cart);
-                }
+                    PaymentId = payment?.Id ?? item.PaymentId,
+                    Quantity = item.Quantity,
+                    SizeId = item.SizeId,
+                    ColorId = item.ColorId,
+                    TotalPrice = totalSoFar - previousTotal,
+                    Shipping = carts.Count == 0 ? price.Delivery : 0m,
+                    ProductId = (int)item.Product.Id,
+                    ProductPrice = item.ProductPrice,
+                    LidName = item.LidName ?? string.Empty,
+                    LidId = item.LidId,
+                    LidPrice = item.LidPrice,
+                });
+                previousTotal = totalSoFar;
             }
 
             OrderDto.carts = carts;
-            OrderDto.Region = ViewBag.SelectedRegionPage;
+            OrderDto.Region = selectedRegion.NameEn;
+            // A zero discount keeps invoices on the saved totals path.
+            OrderDto.BlackFridayDiscount = 0m;
             var result = await _mediator.Send(OrderDto);
 
             if (result > 0)

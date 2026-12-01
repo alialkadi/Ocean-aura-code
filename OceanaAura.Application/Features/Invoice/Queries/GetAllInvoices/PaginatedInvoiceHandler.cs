@@ -118,6 +118,7 @@ namespace OceanaAura.Application.Features.Invoice.Queries.GetAllInvoices
                     LastName = invoice.Order.LastName,
                     PhoneNumber = invoice.Order.PhoneNumber,
                     RegionId = invoice.Order.RegionId,
+                    BlackFridayDiscount = invoice.Order.BlackFridayDiscount,
                     Address = invoice.Order.Address,
                     City = invoice.Order.City,
                     PostalCode = invoice.Order.PostalCode,

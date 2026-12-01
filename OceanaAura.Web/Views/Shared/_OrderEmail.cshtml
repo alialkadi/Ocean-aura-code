@@ -437,16 +437,23 @@
                                         <td class="totals-value">@Model.SubTotalString</td>
                                     </tr>
                                     <tr>
-                                        <td class="totals-label">Shipping</td>
-                                        <td class="totals-value">@Model.ShippingString</td>
-                                    </tr>
-                                    <tr>
                                         <td class="totals-label">Total Customization Fees</td>
                                         <td class="totals-value">@Model.TotalCustomizationString</td>
                                     </tr>
                                     <tr>
                                         <td class="totals-label">Lids Price</td>
                                         <td class="totals-value">@Model.TotalLidPriceString</td>
+                                    </tr>
+                                    @if (Model.discount > 0m)
+                                    {
+                                        <tr>
+                                            <td class="totals-label">Black Friday Discount</td>
+                                            <td class="totals-value">@Model.discountString</td>
+                                        </tr>
+                                    }
+                                    <tr>
+                                        <td class="totals-label">Shipping</td>
+                                        <td class="totals-value">@Model.ShippingString</td>
                                     </tr>
                                     <tr class="grand-total">
                                         <td class="totals-label">Total Price</td>

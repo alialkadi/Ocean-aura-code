@@ -270,9 +270,13 @@
 
             <div class="invoice-total">
                 <p><strong>Subtotal:</strong> @Model.SubTotalString</p>
-                <p><strong>Shipping:</strong> @Model.ShippingString</p>
                 <p><strong>Total Customization Fees:</strong> @Model.TotalCustomizationString</p>
                 <p><strong>Lids Price:</strong> @Model.TotalLidPriceString</p>
+                @if (Model.discount > 0m)
+                {
+                    <p><strong>Black Friday Discount:</strong> @Model.discountString</p>
+                }
+                <p><strong>Shipping:</strong> @Model.ShippingString</p>
                 <p><strong>Total Price:</strong> @Model.TotalPriceString</p>
                 <p><strong>SubTotal Price:</strong> @Model.SubTotalPriceString</p>
             </div>

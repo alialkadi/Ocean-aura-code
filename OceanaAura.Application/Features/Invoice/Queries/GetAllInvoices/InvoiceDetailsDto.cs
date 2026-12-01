@@ -31,6 +31,8 @@ namespace OceanaAura.Application.Features.Invoice.Queries.GetAllInvoices
         //Pricing Details
         public decimal SubTotal { get; set; }
         public string SubTotalString { get; set; }
+        public decimal discount { get; set; }
+        public string discountString { get; set; }
 
         public decimal Shipping { get; set; }
         public string ShippingString { get; set; }
